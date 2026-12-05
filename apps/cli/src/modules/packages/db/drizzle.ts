@@ -226,7 +226,7 @@ export async function setupDrizzle(
     "config({ path: path.join(packageDir, '.env'), override: true });",
     '',
     `if (!process.env.${envVar}) {`,
-    `  throw new Error('${envVar} environment variable is required');`,
+    `  throw new Error('Missing required environment variable: ${envVar}');`,
     '}',
     '',
     'export default defineConfig({',
@@ -311,7 +311,7 @@ export async function setupDrizzle(
       "config({ path: path.join(packageRoot, '.env'), override: true });",
       '',
       'if (!process.env.DB_FILE_NAME) {',
-      "  throw new Error('DB_FILE_NAME environment variable is required');",
+      "  throw new Error('Missing required environment variable: DB_FILE_NAME');",
       '}',
       '',
       'export const client = createClient({ url: process.env.DB_FILE_NAME });',
@@ -337,7 +337,7 @@ export async function setupDrizzle(
         "config({ path: path.join(packageRoot, '.env'), override: true });",
         '',
         'if (!process.env.DATABASE_URL) {',
-        "  throw new Error('DATABASE_URL environment variable is required');",
+        "  throw new Error('Missing required environment variable: DATABASE_URL');",
         '}',
         '',
         'export const pool = new Pool({',
@@ -365,7 +365,7 @@ export async function setupDrizzle(
         "config({ path: path.join(packageRoot, '.env'), override: true });",
         '',
         'if (!process.env.DATABASE_URL) {',
-        "  throw new Error('DATABASE_URL environment variable is required');",
+        "  throw new Error('Missing required environment variable: DATABASE_URL');",
         '}',
         '',
         'export const sql = neon(process.env.DATABASE_URL);',
@@ -457,10 +457,10 @@ export async function setupDrizzle(
     ' * Starter database seeder',
     ' */',
     'export async function seed() {',
-    "  console.log('ðŸŒ± [Seed] Starting database seeding...\\n');",
+    "  console.log('🌱 [Seed] Starting database seeding...\\n');",
     '',
     '  try {',
-    "    console.log('ðŸ‘¥ [Seed] Seeding sample user...');",
+    "    console.log('👥 [Seed] Seeding sample user...');",
     '    await db',
     '      .insert(users)',
     '      .values({',
@@ -469,9 +469,9 @@ export async function setupDrizzle(
     '      })',
     '      .onConflictDoNothing();',
     '',
-    "    console.log('ðŸŽ‰ [Seed] Seeding completed successfully!\\n');",
+    "    console.log('🎉 [Seed] Seeding completed successfully!\\n');",
     '  } catch (error) {',
-    "    console.error('âŒ [Seed] Error occurred during database seeding:', error);",
+    "    console.error('❌ [Seed] Error occurred during database seeding:', error);",
     '    process.exitCode = 1;',
     '  } finally {',
     `    ${seedTeardown}`,
@@ -582,11 +582,11 @@ export async function runDrizzleSetup(
     );
     s.stop(
       pc.green(
-        `âœ” Success: Modular Drizzle ORM (${label}) configured in packages/db`,
+        `✔ Success: Modular Drizzle ORM (${label}) configured in packages/db`,
       ),
     );
   } catch (error: any) {
-    s.stop(pc.red('âœ– Failed: Drizzle ORM setup failed'));
+    s.stop(pc.red('✖ Failed: Drizzle ORM setup failed'));
     console.error(pc.red(`\nError details: ${error.message || error}`));
     process.exit(1);
   }

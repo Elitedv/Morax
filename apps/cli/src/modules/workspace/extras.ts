@@ -1,3 +1,5 @@
+import fsPromises from 'fs/promises';
+import path from 'path';
 import { multiselect, select, spinner } from '@clack/prompts';
 import pc from 'picocolors';
 import handleCancel from '../../utils/isCancel.js';
@@ -23,7 +25,7 @@ export async function promptAndSetupExtras(
     },
     {
       value: 'agents',
-      label: 'AI Agent Rules (CLAUDE.md & AGENTS.md)',
+      label: 'AI Agent Rules (AGENTS.md)',
       hint: 'Rules for AI coding assistants',
     },
     {
@@ -98,6 +100,22 @@ export async function promptAndSetupExtras(
 
     if (hasScripts) {
       await setupDockerScripts(projectPath, options.dockerServices);
+
+      // Add Docker runner scripts to root package.json
+      const rootPkgPath = path.join(projectPath, 'package.json');
+      try {
+        const raw = await fsPromises.readFile(rootPkgPath, 'utf8');
+        const pkg = JSON.parse(raw);
+        pkg.scripts = {
+          ...(pkg.scripts || {}),
+          docker: 'bash ./scripts/docker.sh',
+        };
+        await fsPromises.writeFile(
+          rootPkgPath,
+          JSON.stringify(pkg, null, 2),
+          'utf8',
+        );
+      } catch {}
     }
 
     if (choices.includes('docs')) {

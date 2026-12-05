@@ -75,11 +75,11 @@ export async function runTypescriptSetup(projectPath: string) {
     await setupTypescript(projectPath);
     s.stop(
       pc.green(
-        'âœ” Success: Modular TypeScript config configured in packages/typescript',
+        '✔ Success: Modular TypeScript config configured in packages/typescript',
       ),
     );
   } catch (error: any) {
-    s.stop(pc.red('âœ– Failed: TypeScript config setup failed'));
+    s.stop(pc.red('✖ Failed: TypeScript config setup failed'));
     console.error(pc.red(`\nError details: ${error.message || error}`));
     process.exit(1);
   }

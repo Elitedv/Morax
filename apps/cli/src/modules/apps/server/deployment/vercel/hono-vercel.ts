@@ -29,6 +29,23 @@ export async function setupHonoVercel(
     'utf8',
   );
 
+  // If Hono was initialized with Node, wrap serve(...) in if (!process.env.VERCEL)
+  const indexTsPath = path.join(serverDir, 'src', 'index.ts');
+  if (runtime === 'node') {
+    try {
+      const content = await fsPromises.readFile(indexTsPath, 'utf8');
+      if (!content.includes('process.env.VERCEL')) {
+        const updated = content.replace(
+          /(serve\([\s\S]*?\n\);)/,
+          'if (!process.env.VERCEL) {\n  $1\n}',
+        );
+        if (updated !== content) {
+          await fsPromises.writeFile(indexTsPath, updated, 'utf8');
+        }
+      }
+    } catch {}
+  }
+
   // If Hono was initialized with Bun, ensure @hono/node-server adapter is available for Vercel's Node environment
   if (runtime === 'bun') {
     await runCommand('pnpm add @hono/node-server', {
@@ -36,7 +53,6 @@ export async function setupHonoVercel(
       silent: true,
     });
 
-    const indexTsPath = path.join(serverDir, 'src', 'index.ts');
     try {
       let content = await fsPromises.readFile(indexTsPath, 'utf8');
       if (!content.includes('@hono/node-server')) {

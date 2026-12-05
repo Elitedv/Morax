@@ -9,46 +9,6 @@ export interface SetupUiOptions {
   projectPath: string;
 }
 
-export async function generateUiBarrel(uiDir: string) {
-  const uiComponentsDir = path.join(uiDir, 'src', 'components', 'ui');
-  const componentsDir = path.join(uiDir, 'src', 'components');
-  const indexPath = path.join(uiDir, 'src', 'index.ts');
-
-  const statements: string[] = ["export * from './lib/utils.js';"];
-
-  try {
-    const files = await fsPromises.readdir(uiComponentsDir);
-    for (const file of files) {
-      if (
-        (file.endsWith('.tsx') || file.endsWith('.ts')) &&
-        !file.startsWith('index.')
-      ) {
-        const basename = path.basename(file, path.extname(file));
-        statements.push(`export * from './components/ui/${basename}.js';`);
-      }
-    }
-  } catch {}
-
-  try {
-    const rootComponents = await fsPromises.readdir(componentsDir);
-    for (const file of rootComponents) {
-      if (
-        (file.endsWith('.tsx') || file.endsWith('.ts')) &&
-        !file.startsWith('index.')
-      ) {
-        const basename = path.basename(file, path.extname(file));
-        if (
-          !statements.some((s) => s.includes(`./components/${basename}.js`))
-        ) {
-          statements.push(`export * from './components/${basename}.js';`);
-        }
-      }
-    }
-  } catch {}
-
-  await fsPromises.writeFile(indexPath, statements.join('\n') + '\n', 'utf8');
-}
-
 const ICON_LIBRARY_PACKAGES: Record<string, string[]> = {
   lucide: ['lucide-react'],
   hugeicons: ['@hugeicons/react', '@hugeicons/core-free-icons'],
@@ -183,6 +143,98 @@ async function wireWebAppForUi(webDir: string) {
       break;
     } catch {}
   }
+
+  // 3. Remove local components/ui (since UI components now live in @packages/ui)
+  for (const localUiDir of [
+    path.join(webDir, 'src', 'components', 'ui'),
+    path.join(webDir, 'components', 'ui'),
+  ]) {
+    try {
+      await fsPromises.rm(localUiDir, { recursive: true, force: true });
+    } catch {}
+  }
+
+  // 4. Add a sample Provider.tsx inside apps/web components/
+  let componentsRoot = path.join(webDir, 'src', 'components');
+  try {
+    await fsPromises.access(path.join(webDir, 'src'));
+  } catch {
+    componentsRoot = path.join(webDir, 'components');
+  }
+  await fsPromises.mkdir(componentsRoot, { recursive: true });
+  const providerContent = [
+    "'use client';",
+    '',
+    "import type { ReactNode } from 'react';",
+    '',
+    'export interface ProviderProps {',
+    '  children: ReactNode;',
+    '}',
+    '',
+    'export function Provider({ children }: ProviderProps) {',
+    '  return <>{children}</>;',
+    '}',
+    '',
+    'export default Provider;',
+    '',
+  ].join('\n');
+  await fsPromises.writeFile(
+    path.join(componentsRoot, 'Provider.tsx'),
+    providerContent,
+    'utf8',
+  );
+
+  // 5. Configure "@/components/*" path alias in apps/web tsconfig(s)
+  const localComponentsGlob = componentsRoot.includes(
+    `${path.sep}src${path.sep}`,
+  )
+    ? './src/components/*'
+    : './components/*';
+  for (const tsFile of ['tsconfig.json', 'tsconfig.app.json']) {
+    const tsPath = path.join(webDir, tsFile);
+    try {
+      const raw = await fsPromises.readFile(tsPath, 'utf8');
+      const parsed = JSON.parse(raw);
+      if (parsed.compilerOptions) {
+        const existingPaths = { ...(parsed.compilerOptions.paths || {}) };
+        delete existingPaths['@/components/ui/*'];
+        parsed.compilerOptions.paths = {
+          '@/components/*': [
+            localComponentsGlob,
+            '../../packages/ui/src/components/*',
+          ],
+          ...existingPaths,
+        };
+        await fsPromises.writeFile(
+          tsPath,
+          JSON.stringify(parsed, null, 2),
+          'utf8',
+        );
+      }
+    } catch {}
+  }
+
+  // 6. Configure "@/components/ui" alias in Vite config if present
+  for (const viteFile of [
+    'vite.config.ts',
+    'vite.config.mts',
+    'vite.config.js',
+  ]) {
+    const vitePath = path.join(webDir, viteFile);
+    try {
+      const content = await fsPromises.readFile(vitePath, 'utf8');
+      if (content.includes('@/components/ui')) break;
+
+      const updated = content.replace(
+        /(alias:\s*\{\s*\r?\n\s*)(['"]@['"]:)/,
+        `$1'@/components/ui': path.resolve(import.meta.dirname, '../../packages/ui/src/components/ui'),\n      $2`,
+      );
+      if (updated !== content) {
+        await fsPromises.writeFile(vitePath, updated, 'utf8');
+      }
+      break;
+    } catch {}
+  }
 }
 
 export async function setupUiPackage(options: SetupUiOptions) {
@@ -267,9 +319,9 @@ export async function setupUiPackage(options: SetupUiOptions) {
       version: '0.1.0',
       description: '',
       exports: {
-        '.': './src/index.ts',
         './components/*': './src/components/*.tsx',
         './components/ui/*': './src/components/ui/*.tsx',
+        './hooks/*': './src/hooks/*.ts',
         './lib/*': './src/lib/*.ts',
         './globals.css': './src/globals.css',
         './styles/*': './src/styles/*.css',
@@ -425,7 +477,7 @@ export async function setupUiPackage(options: SetupUiOptions) {
     // Wire apps/web (transpilePackages for Next.js & Tailwind @source for UI components)
     await wireWebAppForUi(webDir);
 
-    s.stop(pc.green('âœ” Initialized packages/ui directory and configuration'));
+    s.stop(pc.green('✔ Initialized packages/ui directory and configuration'));
 
     // 4. Install shadcn-related dependencies mirrored from apps/web (icons, primitives, fonts, cn, tailwind)
     const runtimeDeps = collectShadcnRuntimeDeps(webPkg, componentsConfig);
@@ -437,7 +489,7 @@ export async function setupUiPackage(options: SetupUiOptions) {
     await runCommand('pnpm add -D tailwindcss', { cwd: uiDir });
     await removeBunLockfiles(uiDir, projectPath);
     sInstall.stop(
-      pc.green('âœ” Installed shadcn & Tailwind dependencies in packages/ui'),
+      pc.green('✔ Installed shadcn & Tailwind dependencies in packages/ui'),
     );
 
     // 5. Interactive bunx shadcn add command
@@ -459,16 +511,13 @@ export async function setupUiPackage(options: SetupUiOptions) {
     }
     await removeBunLockfiles(uiDir, projectPath);
 
-    // Generate barrel export for packages/ui/src/index.ts
-    await generateUiBarrel(uiDir);
-
     console.log(
       pc.green(
-        '\nâœ” Success: UI package (@packages/ui) configured successfully in packages/ui\n',
+        '\n✔ Success: UI package (@packages/ui) configured successfully in packages/ui\n',
       ),
     );
   } catch (error: any) {
-    s.stop(pc.red('âœ– Failed: Setting up packages/ui failed'));
+    s.stop(pc.red('✖ Failed: Setting up packages/ui failed'));
     console.error(pc.red(`Error details: ${error.message || error}`));
     throw error;
   }
@@ -478,7 +527,7 @@ export async function runUiSetup(projectPath: string) {
   try {
     await setupUiPackage({ projectPath });
   } catch (error: any) {
-    console.error(pc.red(`\nâœ– Failed: packages/ui setup failed`));
+    console.error(pc.red(`\n✖ Failed: packages/ui setup failed`));
     console.error(pc.red(`Error details: ${error.message || error}\n`));
   }
 }

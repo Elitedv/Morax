@@ -64,7 +64,7 @@ export async function setupRootEnv(
   if (hasServer) {
     const serverLines = [
       '# Server Configuration',
-      'PORT=3001',
+      'PORT=4000',
       '',
       ...getDbEnvLines(db),
     ];
@@ -75,7 +75,7 @@ export async function setupRootEnv(
       serverLines.push(
         '# Better Auth',
         'BETTER_AUTH_SECRET=secret-morax-auth-key-change-in-production',
-        'BETTER_AUTH_URL=http://localhost:3001',
+        'BETTER_AUTH_URL=http://localhost:4000',
         '',
         '# CORS & Trusted Origins (JSON array or comma-separated URLs)',
         'CORS_ORIGIN=http://localhost:5173',
@@ -96,7 +96,7 @@ export async function setupRootEnv(
     const serverProdLines = [
       '# Production Server Configuration',
       'NODE_ENV=production',
-      'PORT=3001',
+      'PORT=4000',
       '',
       ...(db?.orm === 'drizzle'
         ? [
@@ -134,8 +134,8 @@ export async function setupRootEnv(
     const prefix = isNext ? 'NEXT_PUBLIC_' : 'VITE_';
     const webLines = [
       `# ${isNext ? 'Next.js' : 'Vite React'} Frontend`,
-      `${prefix}API_URL=http://localhost:3001`,
-      ...(hasAuth ? [`${prefix}BETTER_AUTH_URL=http://localhost:3001`] : []),
+      `${prefix}API_URL=http://localhost:4000`,
+      ...(hasAuth ? [`${prefix}BETTER_AUTH_URL=http://localhost:4000`] : []),
       '',
     ];
     const webProdLines = [
@@ -152,16 +152,58 @@ export async function setupRootEnv(
     );
   }
 
-  // 3. packages/db (.env, .env.example for Drizzle Kit CLI)
+  // 3. packages/db (.env, .env.example, .env.production for Drizzle Kit CLI)
   if (db?.orm === 'drizzle') {
     const dbLines = getDbEnvLines(db);
+    const dbProdLines = [
+      '# Production Database',
+      db.dialect === 'sqlite' ? 'DB_FILE_NAME=' : 'DATABASE_URL=',
+      '',
+    ];
     await writeEnvSet(
       path.join(projectPath, 'packages', 'db'),
       dbLines.join('\n'),
+      dbProdLines.join('\n'),
     );
   }
 
-  // 4. Root Docker Compose .env (only when Docker Postgres or Redis is configured)
+  // 4. packages/auth (.env, .env.example, .env.production)
+  if (hasAuth) {
+    const authLines = [
+      '# Better Auth',
+      'BETTER_AUTH_SECRET=secret-morax-auth-key-change-in-production',
+      'BETTER_AUTH_URL=http://localhost:4000',
+      '',
+      '# CORS & Trusted Origins (JSON array or comma-separated URLs)',
+      'CLIENT_URL=["http://localhost:5173", "http://localhost:3000"]',
+      '',
+      '# Social Providers (Optional)',
+      '# GOOGLE_CLIENT_ID=',
+      '# GOOGLE_CLIENT_SECRET=',
+      '',
+      '# Cookie domain for cross-subdomain cookies (Optional)',
+      '# COOKIE_DOMAIN=.localhost',
+      '',
+    ];
+    const authProdLines = [
+      '# Production Better Auth',
+      'NODE_ENV=production',
+      'BETTER_AUTH_SECRET=',
+      'BETTER_AUTH_URL=https://api.example.com',
+      'CLIENT_URL=["https://example.com"]',
+      '# GOOGLE_CLIENT_ID=',
+      '# GOOGLE_CLIENT_SECRET=',
+      '# COOKIE_DOMAIN=.example.com',
+      '',
+    ];
+    await writeEnvSet(
+      path.join(projectPath, 'packages', 'auth'),
+      authLines.join('\n'),
+      authProdLines.join('\n'),
+    );
+  }
+
+  // 5. Docker Compose .env (in docker/.env when Docker Postgres or Redis is configured)
   if (isPostgresDocker || redis) {
     const dockerLines = [
       '# Docker Compose Infrastructure',
@@ -176,6 +218,6 @@ export async function setupRootEnv(
         : []),
       ...(redis ? ['REDIS_PORT=6379', ''] : []),
     ];
-    await writeEnvSet(projectPath, dockerLines.join('\n'));
+    await writeEnvSet(path.join(projectPath, 'docker'), dockerLines.join('\n'));
   }
 }

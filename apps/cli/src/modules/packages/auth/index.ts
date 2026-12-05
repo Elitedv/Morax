@@ -73,6 +73,7 @@ export async function setupAuth(options: AuthSetupOptions) {
       dependencies: {
         '@packages/db': 'workspace:*',
         'better-auth': '^1.1.21',
+        dotenv: '^16.4.7',
       },
       devDependencies: {
         '@packages/typescript': 'workspace:*',
@@ -103,14 +104,27 @@ export async function setupAuth(options: AuthSetupOptions) {
     );
 
     // 3. packages/auth/src/lib/origins.ts
-    const rawClientUrlExpr =
-      'process.env.CLIENT_URL || \'["http://localhost:5173", "http://localhost:3000"]\'';
-    const authUrlExpr =
-      "process.env.BETTER_AUTH_URL || 'http://localhost:3001'";
-    const isProdExpr = "process.env.NODE_ENV === 'production'";
-
-    const originsLibLines: string[] = [];
-    originsLibLines.push(
+    const originsLibLines: string[] = [
+      "import { config } from 'dotenv';",
+      "import path from 'node:path';",
+      "import { fileURLToPath } from 'node:url';",
+      '',
+      'const libDir = path.dirname(fileURLToPath(import.meta.url));',
+      "const packageRoot = path.resolve(libDir, '../..');",
+      "config({ path: path.join(packageRoot, '.env') });",
+      '',
+      'const rawClientUrl = process.env.CLIENT_URL;',
+      'if (!rawClientUrl) {',
+      "  throw new Error('Missing required environment variable: CLIENT_URL');",
+      '}',
+      '',
+      'const betterAuthUrl = process.env.BETTER_AUTH_URL;',
+      'if (!betterAuthUrl) {',
+      '  throw new Error(',
+      "    'Missing required environment variable: BETTER_AUTH_URL',",
+      '  );',
+      '}',
+      '',
       '/**',
       ' * Parse client URLs from environment variable (supports JSON array or comma-separated list)',
       ' */',
@@ -132,17 +146,17 @@ export async function setupAuth(options: AuthSetupOptions) {
       '  }',
       '}',
       '',
-      `const clientUrls = parseClientUrls(${rawClientUrlExpr});`,
+      'const clientUrls = parseClientUrls(rawClientUrl);',
       '',
       '/**',
       ' * Allowed trusted origins for CORS and Better Auth callbacks',
       ' */',
-      `export const origins = Array.from(new Set([...clientUrls, ${authUrlExpr}]));`,
+      'export const origins = Array.from(new Set([...clientUrls, betterAuthUrl]));',
       'export const trustedOrigins = origins;',
       '',
-      `export const isProduction = ${isProdExpr};`,
+      "export const isProduction = process.env.NODE_ENV === 'production';",
       '',
-    );
+    ];
 
     await fsPromises.writeFile(
       path.join(authLibDir, 'origins.ts'),
@@ -152,33 +166,41 @@ export async function setupAuth(options: AuthSetupOptions) {
 
     // 4. packages/auth/src/lib/auth.ts
     const isSqlite = dialect === 'sqlite';
-    const secretExpr =
-      "process.env.BETTER_AUTH_SECRET || 'secret-morax-auth-key-change-in-production'";
-    const baseUrlExpr =
-      "process.env.BETTER_AUTH_URL || 'http://localhost:3001'";
-    const cookieDomainExpr = 'process.env.COOKIE_DOMAIN';
-    const googleIdExpr = "process.env.GOOGLE_CLIENT_ID || 'google-client-id'";
-    const googleSecretExpr =
-      "process.env.GOOGLE_CLIENT_SECRET || 'google-client-secret'";
 
     const authLibLines: string[] = [
       '/* eslint-disable @typescript-eslint/no-explicit-any */',
       "import { betterAuth } from 'better-auth';",
       "import { drizzleAdapter } from 'better-auth/adapters/drizzle';",
       "import { db, user, session, account, verification } from '@packages/db';",
-    ];
-    authLibLines.push(
       "import { isProduction, origins } from './origins.js';",
       '',
+      'const betterAuthSecret = process.env.BETTER_AUTH_SECRET;',
+      'if (!betterAuthSecret) {',
+      '  throw new Error(',
+      "    'Missing required environment variable: BETTER_AUTH_SECRET',",
+      '  );',
+      '}',
+      '',
+      'const betterAuthUrl = process.env.BETTER_AUTH_URL;',
+      'if (!betterAuthUrl) {',
+      '  throw new Error(',
+      "    'Missing required environment variable: BETTER_AUTH_URL',",
+      '  );',
+      '}',
+      '',
+      'const cookieDomain = process.env.COOKIE_DOMAIN;',
+      'const googleClientId = process.env.GOOGLE_CLIENT_ID;',
+      'const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;',
+      '',
       'export const auth = betterAuth({',
-      `  secret: ${secretExpr},`,
-      `  baseURL: ${baseUrlExpr},`,
+      '  secret: betterAuthSecret,',
+      '  baseURL: betterAuthUrl,',
       '  trustedOrigins: origins,',
       '  advanced: {',
       '    useSecureCookies: isProduction,',
       '    crossSubDomainCookies: {',
-      `      enabled: isProduction && Boolean(${cookieDomainExpr}),`,
-      `      domain: ${cookieDomainExpr} || undefined,`,
+      '      enabled: isProduction && Boolean(cookieDomain),',
+      '      domain: cookieDomain || undefined,',
       '    },',
       '  },',
       '  session: {',
@@ -199,12 +221,16 @@ export async function setupAuth(options: AuthSetupOptions) {
       '  emailAndPassword: {',
       '    enabled: true,',
       '  },',
-      '  socialProviders: {',
-      '    google: {',
-      `      clientId: ${googleIdExpr},`,
-      `      clientSecret: ${googleSecretExpr},`,
-      '    },',
-      '  },',
+      '  ...(googleClientId && googleClientSecret',
+      '    ? {',
+      '        socialProviders: {',
+      '          google: {',
+      '            clientId: googleClientId,',
+      '            clientSecret: googleClientSecret,',
+      '          },',
+      '        },',
+      '      }',
+      '    : {}),',
       '  onError: (error: any) => {',
       "    console.error('Better Auth Error:', error.message);",
       '    return {',
@@ -217,7 +243,7 @@ export async function setupAuth(options: AuthSetupOptions) {
       '',
       'export type Auth = typeof auth;',
       '',
-    );
+    ];
 
     await fsPromises.writeFile(
       path.join(authLibDir, 'auth.ts'),
@@ -443,7 +469,7 @@ export async function setupAuth(options: AuthSetupOptions) {
             // Mount auth handler right before app.use(express.json());
             content = content.replace(
               'app.use(express.json());',
-              "// Mount Better Auth endpoints (/api/auth/*)\napp.all('/api/auth/*', toNodeHandler(auth));\n\napp.use(express.json());",
+              "// Mount Better Auth endpoints (/api/auth/{*splat})\napp.all('/api/auth/{*splat}', toNodeHandler(auth));\n\napp.use(express.json());",
             );
             await fsPromises.writeFile(serverIndexPath, content, 'utf8');
           }
@@ -469,35 +495,13 @@ export async function setupAuth(options: AuthSetupOptions) {
       } catch {}
     }
 
-    // 8. Update root .env and .env.example
-    const envLinesToAdd = [
-      '# Better Auth',
-      'BETTER_AUTH_SECRET=secret-morax-auth-key-change-in-production',
-      'BETTER_AUTH_URL=http://localhost:3001',
-      'NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3001',
-      '',
-    ].join('\n');
-
-    for (const envFileName of ['.env', '.env.example']) {
-      const envFilePath = path.join(projectPath, envFileName);
-      try {
-        const raw = await fsPromises.readFile(envFilePath, 'utf8');
-        if (!raw.includes('BETTER_AUTH_SECRET')) {
-          await fsPromises.appendFile(
-            envFilePath,
-            `\n${envLinesToAdd}`,
-            'utf8',
-          );
-        }
-      } catch {}
-    }
     s.stop(
       pc.green(
-        'âœ” Success: Better Auth configured in packages/auth & packages/db',
+        '✔ Success: Better Auth configured in packages/auth & packages/db',
       ),
     );
   } catch (error: any) {
-    s.stop(pc.red('âœ– Failed: Better Auth setup encountered an error'));
+    s.stop(pc.red('✖ Failed: Better Auth setup encountered an error'));
     console.error(pc.red(`\nError details: ${error.message || error}`));
   }
 }

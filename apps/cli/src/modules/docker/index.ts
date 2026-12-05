@@ -25,6 +25,9 @@ export async function setupDocker(
     await fsPromises.mkdir(dockerDir, { recursive: true });
 
     const safeName = options.projectName.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const stackName = options.projectName
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '-');
     const services: string[] = [];
     const volumes: string[] = [];
 
@@ -39,7 +42,7 @@ export async function setupDocker(
           '      - postgres',
           '      - infra',
           '    env_file:',
-          '      - ../.env',
+          '      - .env',
           '    ports:',
           "      - '${POSTGRES_PORT:?POSTGRES_PORT is required}:5432'",
           '    volumes:',
@@ -65,7 +68,7 @@ export async function setupDocker(
           '      - redis',
           '      - infra',
           '    env_file:',
-          '      - ../.env',
+          '      - .env',
           '    ports:',
           "      - '${REDIS_PORT:?REDIS_PORT is required}:6379'",
           '    volumes:',
@@ -81,6 +84,8 @@ export async function setupDocker(
     }
 
     const composeContent = [
+      `name: ${stackName}-infra`,
+      '',
       'services:',
       services.join('\n\n'),
       '',

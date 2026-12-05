@@ -33,16 +33,16 @@ PURPLE=$'\\033[38;5;135m'
 CYAN=$'\\033[36m'
 WHITE=$'\\033[97m'
 
-SYM_BAR="\${DIM}â”‚\${RESET}"
-SYM_ACTIVE_BAR="\${BLUE}â”‚\${RESET}"
-SYM_ACTIVE_END="\${BLUE}â””\${RESET}"
-SYM_END="\${DIM}â””\${RESET}"
-SYM_CHECK="\${PURPLE}âœ”\${RESET}"
-SYM_CROSS="\${RED}âœ–\${RESET}"
-SYM_DIAMOND_DONE="\${GREEN}â—‡\${RESET}"
-SYM_DIAMOND_ACTIVE="\${BLUE}â—†\${RESET}"
-SYM_RADIO_ON="\${GREEN}â—\${RESET}"
-SYM_RADIO_OFF="\${DIM}â—‹\${RESET}"
+SYM_BAR="\${DIM}│\${RESET}"
+SYM_ACTIVE_BAR="\${BLUE}│\${RESET}"
+SYM_ACTIVE_END="\${BLUE}└\${RESET}"
+SYM_END="\${DIM}└\${RESET}"
+SYM_CHECK="\${PURPLE}✔\${RESET}"
+SYM_CROSS="\${RED}✖\${RESET}"
+SYM_DIAMOND_DONE="\${GREEN}◇\${RESET}"
+SYM_DIAMOND_ACTIVE="\${BLUE}◆\${RESET}"
+SYM_RADIO_ON="\${GREEN}●\${RESET}"
+SYM_RADIO_OFF="\${DIM}○\${RESET}"
 
 CURSOR_HIDDEN=0
 
@@ -173,7 +173,7 @@ select_option() {
           "$SYM_ACTIVE_BAR" "$SYM_RADIO_OFF" "$DIM" "$label" "$desc" "$RESET"
       fi
     done
-    printf '\\033[2K%s  %sâ†‘/â†“ to navigate â€¢ Enter: confirm%s\\n' "$SYM_ACTIVE_END" "$DIM" "$RESET"
+    printf '\\033[2K%s  %s↑/↓ to navigate â€¢ Enter: confirm%s\\n' "$SYM_ACTIVE_END" "$DIM" "$RESET"
     rendered=1
   }
 
@@ -238,7 +238,7 @@ confirm_prompt() {
       printf '\\033[2K%s  %s %sYes%s  /  %s %sNo%s\\n' \\
         "$SYM_ACTIVE_BAR" "$SYM_RADIO_OFF" "$DIM" "$RESET" "$SYM_RADIO_ON" "$BOLD$WHITE" "$RESET"
     fi
-    printf '\\033[2K%s  %sâ†/â†’ to toggle â€¢ Enter: confirm%s\\n' "$SYM_ACTIVE_END" "$DIM" "$RESET"
+    printf '\\033[2K%s  %s←/→ to toggle â€¢ Enter: confirm%s\\n' "$SYM_ACTIVE_END" "$DIM" "$RESET"
     rendered=1
   }
 
@@ -289,7 +289,7 @@ run_with_spinner() {
   hide_cursor
   "$@" >"$log_file" 2>&1 &
   local pid=$!
-  local frames=('â—’' 'â—' 'â—“' 'â—‘')
+  local frames=('◒' '◐' '◓' '◑')
   local i=0
 
   while kill -0 "$pid" 2>/dev/null; do

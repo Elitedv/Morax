@@ -8,16 +8,19 @@ export function getHonoDependencies(runtime: ServerRuntime): string[] {
 }
 
 export function getHonoDevDependencies(runtime: ServerRuntime): string[] {
-  const common = ['tsdown', 'tsx', 'typescript@latest'];
+  const common = ['tsdown', 'typescript@latest'];
   if (runtime === 'bun') {
-    return [...common, '@types/bun', '@hono/node-server'];
+    return [...common, '@types/bun'];
   }
-  return [...common, '@types/node'];
+  return [...common, '@types/node', 'tsx'];
 }
 
 export function getHonoScripts(runtime: ServerRuntime, linter?: string) {
   const scripts: Record<string, string> = {
-    dev: 'tsx watch --env-file=.env src/index.ts',
+    dev:
+      runtime === 'bun'
+        ? 'cd ../.. && bun --watch --env-file=apps/server/.env apps/server/src/index.ts'
+        : 'tsx watch --env-file=.env src/index.ts',
     build: 'tsdown',
     start: runtime === 'bun' ? 'bun dist/index.js' : 'node dist/index.js',
     check: 'tsc --noEmit',

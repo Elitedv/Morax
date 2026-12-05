@@ -27,4 +27,19 @@ export async function setupExpressVercel(
     JSON.stringify(vercelConfig, null, 2),
     'utf8',
   );
+
+  // Wrap app.listen(...) in if (!process.env.VERCEL) for Vercel serverless
+  const indexTsPath = path.join(serverDir, 'src', 'index.ts');
+  try {
+    const content = await fsPromises.readFile(indexTsPath, 'utf8');
+    if (!content.includes('process.env.VERCEL')) {
+      const updated = content.replace(
+        /(app\.listen\([\s\S]*?\}\);)/,
+        'if (!process.env.VERCEL) {\n  $1\n}',
+      );
+      if (updated !== content) {
+        await fsPromises.writeFile(indexTsPath, updated, 'utf8');
+      }
+    }
+  } catch {}
 }

@@ -28,7 +28,7 @@ import { setupReadme } from '../modules/workspace/readme.js';
 import { promptAndSetupExtras } from '../modules/workspace/extras.js';
 import { promptAndInstallSkills } from '../modules/skills/index.js';
 import { setupRootEnv } from '../modules/workspace/env.js';
-import { runGitSetup } from '../modules/git/git.js';
+import { commitInitialProject, runGitSetup } from '../modules/git/git.js';
 import { runHuskySetup } from '../modules/git/husky.js';
 import { runLefthookSetup } from '../modules/git/lefthook.js';
 import { runBiomeSetup } from '../modules/quality/biome.js';
@@ -281,12 +281,17 @@ export async function runWorkspaceScaffolder(
     await runCommand('pnpm install', { cwd: projectPath, silent: true });
     s.stop(
       pc.green(
-        'âœ” Success: Workspace dependencies and symlinks configured successfully',
+        '✔ Success: Workspace dependencies and symlinks configured successfully',
       ),
     );
   } catch (error: any) {
-    s.stop(pc.red('âœ– Warning: Final workspace installation failed'));
+    s.stop(pc.red('✖ Warning: Final workspace installation failed'));
     console.error(pc.red(`\nError details: ${error.message || error}`));
+  }
+
+  // Create initial Git commit if Git was initialized
+  if (gitInitialized) {
+    await commitInitialProject(projectPath);
   }
 
   // Complete and show finish screen

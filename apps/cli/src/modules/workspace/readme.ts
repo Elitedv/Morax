@@ -99,26 +99,26 @@ export async function setupReadme(
     '',
     '## Workspace Structure',
     '',
-    '- **`apps/`** Ã¢â‚¬â€ Frontend applications, backend servers, and user-facing services.',
-    '- **`packages/`** Ã¢â‚¬â€ Shared modules, TypeScript configurations, and common utility libraries.',
+    '- **`apps/`** — Frontend applications, backend servers, and user-facing services.',
+    '- **`packages/`** — Shared modules, TypeScript configurations, and common utility libraries.',
     ...(options.hasDocker
       ? [
-          '  - **`docker/`** Ã¢â‚¬â€ Local container infrastructure configurations (docker-compose.yml).',
+          '  - **`docker/`** — Local container infrastructure configurations (docker-compose.yml).',
         ]
       : []),
     ...(options.hasDockerScripts
       ? [
-          '  - **`scripts/`** Ã¢â‚¬â€ Cross-platform container helper scripts (docker.sh, docker.js).',
+          '  - **`scripts/`** — Cross-platform container helper scripts (docker.sh, docker.js).',
         ]
       : []),
     ...(options.hasDb
       ? [
-          `  - **\`packages/db\`** Ã¢â‚¬â€ Shared database schemas, migrations, and Drizzle ORM client.`,
+          `  - **\`packages/db\`** — Shared database schemas, migrations, and Drizzle ORM client.`,
         ]
       : []),
     ...(options.hasAuth
       ? [
-          `  - **\`packages/auth\`** Ã¢â‚¬â€ Shared Better Auth server instance and configuration.`,
+          `  - **\`packages/auth\`** — Shared Better Auth server instance and configuration.`,
         ]
       : []),
     '',
