@@ -3,6 +3,7 @@ import path from 'path';
 import { confirm, spinner } from '@clack/prompts';
 import pc from 'picocolors';
 import handleCancel from '../../../utils/isCancel.js';
+import { runCommand } from '../../../utils/exec.js';
 import type {
   DbDialect,
   ServerFramework,
@@ -18,6 +19,8 @@ export interface AuthSetupOptions {
   webFramework: WebFramework;
   hasServer: boolean;
   hasWeb: boolean;
+  linter?: string;
+  formatter?: string;
 }
 
 export async function promptAuth(): Promise<boolean> {
@@ -31,7 +34,14 @@ export async function promptAuth(): Promise<boolean> {
 }
 
 export async function setupAuth(options: AuthSetupOptions) {
-  const { projectPath, dialect, serverFramework, hasServer } = options;
+  const {
+    projectPath,
+    dialect,
+    serverFramework,
+    hasServer,
+    linter,
+    formatter,
+  } = options;
 
   const s = spinner();
   s.start('Configuring shared Better Auth package (@packages/auth)...');
@@ -68,7 +78,18 @@ export async function setupAuth(options: AuthSetupOptions) {
         },
       },
       scripts: {
-        build: 'tsc',
+        build: 'tsdown',
+        check: 'tsc --noEmit',
+        ...(linter === 'biome'
+          ? { lint: 'biome lint .' }
+          : linter === 'oxlint'
+            ? { lint: 'oxlint .' }
+            : {}),
+        ...(formatter === 'biome'
+          ? { format: 'biome format --write .' }
+          : formatter === 'prettier'
+            ? { format: 'prettier --write .' }
+            : {}),
       },
       dependencies: {
         '@packages/db': 'workspace:*',
@@ -102,6 +123,31 @@ export async function setupAuth(options: AuthSetupOptions) {
       JSON.stringify(tsconfig, null, 2),
       'utf8',
     );
+
+    // 2.5 packages/auth/tsdown.config.ts
+    const tsdownConfig = [
+      "import { defineConfig } from 'tsdown';",
+      '',
+      'export default defineConfig({',
+      "  entry: ['./src/index.ts', './src/lib/auth.ts', './src/lib/origins.ts'],",
+      "  format: 'esm',",
+      "  platform: 'node',",
+      '  dts: true,',
+      '  clean: true,',
+      '});',
+      '',
+    ].join('\n');
+
+    await fsPromises.writeFile(
+      path.join(authDir, 'tsdown.config.ts'),
+      tsdownConfig,
+      'utf8',
+    );
+
+    await runCommand('pnpm add -D tsdown', {
+      cwd: authDir,
+      silent: true,
+    });
 
     // 3. packages/auth/src/lib/origins.ts
     const originsLibLines: string[] = [

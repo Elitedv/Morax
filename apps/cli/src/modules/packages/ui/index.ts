@@ -7,6 +7,8 @@ import { removeBunLockfiles } from '../../../utils/cleanBunLock.js';
 
 export interface SetupUiOptions {
   projectPath: string;
+  linter?: string;
+  formatter?: string;
 }
 
 const ICON_LIBRARY_PACKAGES: Record<string, string[]> = {
@@ -238,7 +240,7 @@ async function wireWebAppForUi(webDir: string) {
 }
 
 export async function setupUiPackage(options: SetupUiOptions) {
-  const { projectPath } = options;
+  const { projectPath, linter, formatter } = options;
   const uiDir = path.join(projectPath, 'packages', 'ui');
   const srcDir = path.join(uiDir, 'src');
   const libDir = path.join(srcDir, 'lib');
@@ -327,8 +329,17 @@ export async function setupUiPackage(options: SetupUiOptions) {
         './styles/*': './src/styles/*.css',
       },
       scripts: {
-        lint: 'biome check',
-        format: 'biome format --write',
+        check: 'tsc --noEmit',
+        ...(linter === 'biome'
+          ? { lint: 'biome lint .' }
+          : linter === 'oxlint'
+            ? { lint: 'oxlint .' }
+            : {}),
+        ...(formatter === 'biome'
+          ? { format: 'biome format --write .' }
+          : formatter === 'prettier'
+            ? { format: 'prettier --write .' }
+            : {}),
       },
       keywords: [],
       author: '',
@@ -523,9 +534,13 @@ export async function setupUiPackage(options: SetupUiOptions) {
   }
 }
 
-export async function runUiSetup(projectPath: string) {
+export async function runUiSetup(
+  projectPath: string,
+  linter?: string,
+  formatter?: string,
+) {
   try {
-    await setupUiPackage({ projectPath });
+    await setupUiPackage({ projectPath, linter, formatter });
   } catch (error: any) {
     console.error(pc.red(`\n✖ Failed: packages/ui setup failed`));
     console.error(pc.red(`Error details: ${error.message || error}\n`));

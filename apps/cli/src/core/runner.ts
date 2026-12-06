@@ -103,17 +103,6 @@ export async function runWorkspaceScaffolder(
   const webFramework = await addWeb(projectPath);
 
   // =========================================================================
-  // STEP 2.5: Shared UI Component Library (@packages/ui)
-  // =========================================================================
-  let hasSharedUi = false;
-  if (webFramework !== 'skip') {
-    hasSharedUi = await promptUiPackage();
-    if (hasSharedUi) {
-      await runUiSetup(projectPath);
-    }
-  }
-
-  // =========================================================================
   // STEP 3: Code Quality & Modular TypeScript (Ask -> Setup)
   // =========================================================================
   // Dynamically recommend Oxlint for React + Vite, Biome for Next.js
@@ -140,6 +129,17 @@ export async function runWorkspaceScaffolder(
 
   // Execute modular TypeScript setup in packages/typescript
   await runTypescriptSetup(projectPath);
+
+  // =========================================================================
+  // STEP 3.5: Shared UI Component Library (@packages/ui)
+  // =========================================================================
+  let hasSharedUi = false;
+  if (webFramework !== 'skip') {
+    hasSharedUi = await promptUiPackage();
+    if (hasSharedUi) {
+      await runUiSetup(projectPath, linter, formatter);
+    }
+  }
 
   // =========================================================================
   // STEP 4: Backend Server (Ask Framework, Runtime & Deployment)
@@ -226,6 +226,8 @@ export async function runWorkspaceScaffolder(
       webFramework,
       hasServer: serverFramework !== 'none',
       hasWeb: webFramework !== 'skip',
+      linter,
+      formatter,
     });
   }
 

@@ -134,7 +134,8 @@ export async function setupDrizzle(
     },
   };
   dbPkg.scripts = {
-    build: 'tsc',
+    build: 'tsdown',
+    check: 'tsc --noEmit',
     'db:generate': 'drizzle-kit generate',
     'db:migrate': 'drizzle-kit migrate',
     'db:push': 'drizzle-kit push',
@@ -181,6 +182,26 @@ export async function setupDrizzle(
     'utf8',
   );
 
+  // Create tsdown.config.ts for fast Rolldown-powered builds
+  const tsdownConfigContent = [
+    "import { defineConfig } from 'tsdown';",
+    '',
+    'export default defineConfig({',
+    "  entry: ['./src/index.ts', './src/client.ts', './src/schema/index.ts'],",
+    "  format: 'esm',",
+    "  platform: 'node',",
+    '  dts: true,',
+    '  clean: true,',
+    '});',
+    '',
+  ].join('\n');
+
+  await fsPromises.writeFile(
+    path.join(dbDir, 'tsdown.config.ts'),
+    tsdownConfigContent,
+    'utf8',
+  );
+
   // 5. Install dependencies dynamically using pnpm add (using @rc for latest Drizzle)
   if (dialect === 'sqlite') {
     await runCommand('pnpm add drizzle-orm@rc @libsql/client dotenv', {
@@ -204,7 +225,7 @@ export async function setupDrizzle(
   }
 
   await runCommand(
-    'pnpm add -D drizzle-kit@rc @types/node tsx typescript@latest',
+    'pnpm add -D drizzle-kit@rc @types/node tsdown tsx typescript@latest',
     {
       cwd: dbDir,
       silent: true,
