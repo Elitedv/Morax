@@ -75,7 +75,7 @@ export async function setupProjectDocs(
       : []),
     ...(hasSharedUi
       ? [
-          '  - **`@packages/ui`**: Shared UI component library powered by shadcn, Radix UI primitives, and Tailwind CSS.',
+          '  - **`@packages/ui`**: Shared UI component library powered by shadcn and Tailwind CSS.',
         ]
       : []),
     '  - **`@packages/typescript`**: Shared `tsconfig.json` base presets ensuring uniform compilation.',
