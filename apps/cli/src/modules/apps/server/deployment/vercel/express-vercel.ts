@@ -4,23 +4,15 @@ import type { ServerRuntime } from '../../types.js';
 
 export async function setupExpressVercel(
   serverDir: string,
-  _runtime: ServerRuntime,
+  runtime: ServerRuntime,
 ) {
-  const vercelConfig = {
-    version: 2,
-    builds: [
-      {
-        src: 'src/index.ts',
-        use: '@vercel/node',
-      },
-    ],
-    routes: [
-      {
-        src: '/(.*)',
-        dest: 'src/index.ts',
-      },
-    ],
+  const vercelConfig: Record<string, string> = {
+    $schema: 'https://openapi.vercel.sh/vercel.json',
   };
+
+  if (runtime === 'bun') {
+    vercelConfig.bunVersion = '1.x';
+  }
 
   await fsPromises.writeFile(
     path.join(serverDir, 'vercel.json'),
@@ -28,7 +20,7 @@ export async function setupExpressVercel(
     'utf8',
   );
 
-  // Wrap app.listen(...) in if (!process.env.VERCEL) for Vercel serverless
+  // Prevent app.listen() from binding a port inside Vercel serverless functions
   const indexTsPath = path.join(serverDir, 'src', 'index.ts');
   try {
     const content = await fsPromises.readFile(indexTsPath, 'utf8');

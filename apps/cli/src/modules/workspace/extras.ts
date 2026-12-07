@@ -19,14 +19,23 @@ export async function promptAndSetupExtras(
 ): Promise<{ hasScripts: boolean; choices: string[] }> {
   const extraOptions = [
     {
-      value: 'docs',
-      label: 'Documentation (/docs)',
-      hint: 'Architecture & guides',
-    },
-    {
       value: 'agents',
       label: 'AI Agent Rules (AGENTS.md)',
       hint: 'Rules for AI coding assistants',
+    },
+    ...(options.hasDocker
+      ? [
+          {
+            value: 'scripts',
+            label: 'Docker Scripts (scripts/)',
+            hint: 'Helper scripts for Docker',
+          },
+        ]
+      : []),
+    {
+      value: 'docs',
+      label: 'Documentation (/docs)',
+      hint: 'Architecture & guides',
     },
     {
       value: 'license',
@@ -35,18 +44,10 @@ export async function promptAndSetupExtras(
     },
   ];
 
-  if (options.hasDocker) {
-    extraOptions.push({
-      value: 'scripts',
-      label: 'Docker Scripts (scripts/)',
-      hint: 'Helper scripts for Docker',
-    });
-  }
-
   const selectedExtras = await multiselect({
     message: 'Select additional documentation & project files:',
     options: extraOptions,
-    initialValues: ['docs'],
+    initialValues: ['agents', ...(options.hasDocker ? ['scripts'] : [])],
     required: false,
   });
 

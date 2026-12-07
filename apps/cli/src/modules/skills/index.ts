@@ -155,11 +155,15 @@ export async function installSkills(projectPath: string) {
   // Move rules from .agent/skills/rules to root /.agent/rules for AI configuration
   await moveRulesToAgentRoot(projectPath);
 
-  // 1. Remove unwanted .claude folder created by skills.sh CLI
-  const claudeDir = path.join(projectPath, '.claude');
-  try {
-    await fsPromises.rm(claudeDir, { recursive: true, force: true });
-  } catch {}
+  // 1. Remove unwanted .claude and .agent folders created by skills.sh CLI (-a "*")
+  for (const extraDir of ['.claude', '.agent']) {
+    try {
+      await fsPromises.rm(path.join(projectPath, extraDir), {
+        recursive: true,
+        force: true,
+      });
+    } catch {}
+  }
 
   // 2. Ensure .agents/ is present in root .gitignore
   const gitignorePath = path.join(projectPath, '.gitignore');
