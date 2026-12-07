@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 import IntroductionContent from '../Pages/IntroductionContent';
 import ComparisonContent from '../Pages/ComparisonContent';
+import SkillsContent from '../Pages/SkillsContent';
+import UpgradeSkillContent from '../Pages/UpgradeSkillContent';
 import InstallationContent from '../Pages/InstallationContent';
 import BasicUsageContent from '../Pages/BasicUsageContent';
 import NextjsContent from '../Pages/NextjsContent';
@@ -46,6 +48,10 @@ export const DocsContent = ({ slug = 'installation' }: DocsContentProps) => {
     switch (slug) {
       case 'comparison':
         return <ComparisonContent />;
+      case 'skills':
+        return <SkillsContent />;
+      case 'upgrade-skill':
+        return <UpgradeSkillContent />;
       case 'installation':
         return <InstallationContent />;
       case 'basic-usage':

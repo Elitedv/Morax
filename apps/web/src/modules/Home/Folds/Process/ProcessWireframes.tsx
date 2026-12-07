@@ -9,20 +9,17 @@ import {
   fmt,
   projectIso,
   isoTopMatrix,
-  isoLeftWallMatrix,
-  isoRightWallMatrix,
-  isoPolyPath,
   isoLinePath,
   IsoSlab,
 } from '../../components/IsometricPrimitives';
 
-// 1. Phase 01 — Interactive Config Isometric Blueprint Deck
+// 1. Phase 01 — Isometric Tilted CLI Console + Branching Blueprint Pads
 export const InteractivePromptVisual = () => {
   const rows = [
-    { key: 'workspace', val: 'my-app', bladeIdx: 0 },
-    { key: 'web', val: 'Next.js + shadcn', bladeIdx: 1 },
-    { key: 'server', val: 'Hono (Bun)', bladeIdx: 1 },
-    { key: 'packages', val: '@packages/ui, @packages/db', bladeIdx: 2 },
+    { key: 'workspace', val: 'my-app', padIdx: 0 },
+    { key: 'web', val: 'Next.js + shadcn', padIdx: 1 },
+    { key: 'server', val: 'Hono (Bun)', padIdx: 1 },
+    { key: 'packages', val: '@packages/ui, @packages/db', padIdx: 2 },
   ];
 
   const [activeRow, setActiveRow] = useState(0);
@@ -35,215 +32,210 @@ export const InteractivePromptVisual = () => {
   }, [rows.length]);
 
   const current = rows[activeRow];
-  const cx = 160;
-  const cy = 182;
+  const cx = 175;
+  const cy = 152;
+  const [cxTerm, cyTerm] = projectIso(-44, -8, 0, cx, cy);
 
-  const blades = [
-    { vPos: -22, width: 52, height: 74, label: 'ROOT' },
-    { vPos: 0, width: 56, height: 74, label: 'APPS' },
-    { vPos: 22, width: 60, height: 74, label: 'PKGS' },
+  const pads = [
+    { label: 'ROOT', u: 56, v: -28 },
+    { label: 'APPS', u: 56, v: 10 },
+    { label: 'PKGS', u: 56, v: 48 },
   ];
-  const depth = 3;
 
   return (
-    <div className="w-full max-w-md flex flex-col items-center gap-3 select-none">
+    <div className="w-full max-w-xl flex flex-col items-center gap-3 select-none">
       <svg
-        viewBox="0 0 320 250"
-        className="w-full h-56 overflow-visible"
+        viewBox="0 0 360 280"
+        className="w-full h-[346px] overflow-visible"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
       >
-        {/* Isometric control plinth */}
+        {/* Branching isometric guide rails connecting CLI console -> target blueprint pads */}
+        {pads.map((pad, idx) => {
+          const active = current.padIdx === idx;
+          const d = isoLinePath(
+            [
+              [4, -8, 5],
+              [24, -8, 5],
+              [24, pad.v, 5],
+              [38, pad.v, 5],
+            ],
+            cx,
+            cy,
+          );
+          return (
+            <g key={pad.label}>
+              <path
+                d={d}
+                stroke={STROKE_DIM}
+                strokeWidth={1.25}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              {active && (
+                <motion.path
+                  d={d}
+                  stroke={STROKE}
+                  strokeWidth={2}
+                  strokeDasharray="6 12"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  animate={{ strokeDashoffset: [18, 0] }}
+                  transition={{
+                    duration: 0.75,
+                    repeat: Infinity,
+                    ease: 'linear',
+                  }}
+                />
+              )}
+            </g>
+          );
+        })}
+
+        {/* Three target isometric blueprint pads */}
+        {pads.map((pad, idx) => {
+          const active = current.padIdx === idx;
+          const [px, py] = projectIso(pad.u, pad.v, 0, cx, cy);
+          return (
+            <g key={pad.label}>
+              <IsoSlab
+                cx={px}
+                cy={py}
+                zBot={0}
+                h={9}
+                rx={19}
+                ry={15}
+                r={4}
+                stroke={active ? STROKE : STROKE_DIM}
+                strokeWidth={active ? 1.5 : 1.15}
+              />
+              <g transform={isoTopMatrix(px, py, 9)}>
+                <rect
+                  x={-13}
+                  y={-9}
+                  width={26}
+                  height={18}
+                  rx={3}
+                  fill={active ? STROKE : OCCLUDE}
+                  stroke={active ? '#fb923c' : STROKE_DIM}
+                  strokeWidth={0.9}
+                />
+                <text
+                  x={0}
+                  y={3}
+                  textAnchor="middle"
+                  fill={active ? OCCLUDE : STROKE}
+                  fontSize="7.5"
+                  fontWeight="700"
+                  fontFamily="ui-monospace, monospace"
+                >
+                  {pad.label}
+                </text>
+              </g>
+            </g>
+          );
+        })}
+
+        {/* Isometric tilted CLI terminal slab */}
         <IsoSlab
-          cx={cx}
-          cy={cy}
+          cx={cxTerm}
+          cy={cyTerm}
           zBot={0}
-          h={20}
-          rx={62}
-          ry={62}
-          r={16}
-          seamOffset={6}
-          strokeWidth={1.35}
+          h={11}
+          rx={48}
+          ry={34}
+          r={7}
+          seamOffset={4}
+          strokeWidth={1.45}
         />
 
-        {/* Blueprint grid etched on plinth top */}
-        <g transform={isoTopMatrix(cx, cy, 20)}>
+        {/* CLI prompt rows mapped onto the isometric terminal surface */}
+        <g transform={isoTopMatrix(cxTerm, cyTerm, 11)}>
           <rect
-            x={-48}
-            y={-48}
-            width={96}
-            height={96}
-            rx={11}
+            x={-42}
+            y={-28}
+            width={84}
+            height={56}
+            rx={4}
             fill={OCCLUDE}
             stroke={STROKE_DIM}
             strokeWidth={1}
           />
-          <rect
-            x={-38}
-            y={-38}
-            width={76}
-            height={76}
-            rx={7}
-            fill={OCCLUDE}
-            stroke={STROKE}
+          {/* Window header bar */}
+          <line
+            x1={-42}
+            y1={-19}
+            x2={42}
+            y2={-19}
+            stroke={STROKE_DIM}
             strokeWidth={0.9}
-            strokeDasharray="3 3"
           />
-        </g>
+          <circle cx={-35} cy={-23.5} r={1.5} fill={STROKE} />
+          <circle cx={-30} cy={-23.5} r={1.5} fill={STROKE_DIM} />
+          <circle cx={-25} cy={-23.5} r={1.5} fill={STROKE_DIM} />
+          <text
+            x={36}
+            y={-21.5}
+            textAnchor="end"
+            fill={STROKE_DIM}
+            fontSize="6"
+            fontFamily="ui-monospace, monospace"
+          >
+            CLI
+          </text>
 
-        {/* Left plinth grille */}
-        <g transform={isoLeftWallMatrix(-62, 62, 20, cx, cy)}>
-          {[24, 29, 34, 39, 44].map((xPos) => (
-            <line
-              key={xPos}
-              x1={xPos}
-              y1={5}
-              x2={xPos}
-              y2={11}
-              stroke={STROKE}
-              strokeWidth={1.3}
-              strokeLinecap="round"
-            />
-          ))}
-        </g>
-
-        {/* Sequential pulsing status LEDs on right wall */}
-        <g transform={isoRightWallMatrix(62, 62, 20, cx, cy)}>
-          {[0, 1, 2].map((dotIdx) => {
-            const lit = current.bladeIdx === dotIdx;
+          {/* 4 interactive prompt rows */}
+          {rows.map((row, idx) => {
+            const yPos = -11 + idx * 10;
+            const isActive = idx === activeRow;
             return (
-              <motion.circle
-                key={dotIdx}
-                cx={66 + dotIdx * 10}
-                cy={8.5}
-                r={2.1}
-                fill="#3f3f46"
-                animate={{
-                  fill: lit ? STROKE : '#3f3f46',
-                  r: lit ? [2.1, 2.9, 2.1] : 2.1,
-                }}
-                transition={{ duration: 0.45 }}
-              />
-            );
-          })}
-        </g>
-
-        {/* Animated isometric config blades */}
-        {blades.map((blade, idx) => {
-          const isActive = current.bladeIdx === idx;
-          const uMin = -blade.width / 2;
-          const uMax = blade.width / 2;
-          const vFront = blade.vPos + depth / 2;
-          const vBack = blade.vPos - depth / 2;
-          const z0 = 20;
-          const z1 = 20 + blade.height;
-
-          const topRim = isoPolyPath(
-            [
-              [uMin, vBack, z1],
-              [uMax, vBack, z1],
-              [uMax, vFront, z1],
-              [uMin, vFront, z1],
-            ],
-            cx,
-            cy,
-          );
-          const rightEdge = isoPolyPath(
-            [
-              [uMax, vFront, z0],
-              [uMax, vBack, z0],
-              [uMax, vBack, z1],
-              [uMax, vFront, z1],
-            ],
-            cx,
-            cy,
-          );
-          const frontFace = isoPolyPath(
-            [
-              [uMin, vFront, z0],
-              [uMax, vFront, z0],
-              [uMax, vFront, z1],
-              [uMin, vFront, z1],
-            ],
-            cx,
-            cy,
-          );
-
-          const bladeStroke = isActive ? STROKE : STROKE_DIM;
-
-          return (
-            <motion.g
-              key={blade.label}
-              animate={{ y: isActive ? -6 : 0 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-            >
-              <path
-                d={topRim}
-                fill={OCCLUDE}
-                stroke={bladeStroke}
-                strokeWidth={isActive ? 1.45 : 1.15}
-                strokeLinejoin="round"
-              />
-              <path
-                d={rightEdge}
-                fill={OCCLUDE}
-                stroke={bladeStroke}
-                strokeWidth={isActive ? 1.45 : 1.15}
-                strokeLinejoin="round"
-              />
-              <path
-                d={frontFace}
-                fill={OCCLUDE}
-                stroke={bladeStroke}
-                strokeWidth={isActive ? 1.55 : 1.2}
-                strokeLinejoin="round"
-              />
-
-              {/* Config schematic lines & animated active cursor */}
-              <g transform={isoLeftWallMatrix(uMin, vFront, z1, cx, cy)}>
-                <rect
-                  x={7}
-                  y={9}
-                  width={12}
-                  height={4}
-                  rx={1.5}
+              <g key={row.key}>
+                {isActive && (
+                  <rect
+                    x={-38}
+                    y={yPos - 4.5}
+                    width={76}
+                    height={8.5}
+                    rx={2}
+                    fill="rgba(249, 115, 22, 0.16)"
+                    stroke={STROKE}
+                    strokeWidth={0.7}
+                  />
+                )}
+                <circle
+                  cx={-33}
+                  cy={yPos}
+                  r={1.6}
                   fill={isActive ? STROKE : STROKE_DIM}
                 />
-                {[21, 30, 39, 48].map((yPos, lineIdx) => (
-                  <line
-                    key={yPos}
-                    x1={7}
-                    y1={yPos}
-                    x2={blade.width - (8 + (lineIdx % 2) * 8)}
-                    y2={yPos}
-                    stroke={isActive ? STROKE : STROKE_DIM}
-                    strokeWidth={
-                      isActive && lineIdx === activeRow % 4 ? 1.8 : 1.1
-                    }
-                    strokeLinecap="round"
-                    opacity={isActive ? 1 : 0.65}
-                  />
-                ))}
-
+                <line
+                  x1={-27}
+                  y1={yPos}
+                  x2={isActive ? 24 : 14 + (idx % 2) * 8}
+                  y2={yPos}
+                  stroke={isActive ? STROKE : STROKE_DIM}
+                  strokeWidth={isActive ? 2 : 1.3}
+                  strokeLinecap="round"
+                />
                 {isActive && (
                   <motion.circle
-                    cx={blade.width - 10}
-                    cy={11}
-                    r={2.2}
+                    cx={32}
+                    cy={yPos}
+                    r={1.7}
                     fill={STROKE}
-                    animate={{ opacity: [1, 0.25, 1] }}
-                    transition={{ duration: 0.9, repeat: Infinity }}
+                    animate={{ opacity: [1, 0.2, 1] }}
+                    transition={{ duration: 0.85, repeat: Infinity }}
                   />
                 )}
               </g>
-            </motion.g>
-          );
-        })}
+            );
+          })}
+        </g>
       </svg>
 
       {/* Compact single-line live CLI readout */}
-      <div className="w-full max-w-sm bg-[#060606] border border-zinc-800/90 border-dashed px-3.5 py-2 font-mono text-[11px] flex items-center justify-between gap-3">
+      <div className="w-full max-w-md bg-[#060606] border border-zinc-800/90 border-dashed px-3.5 py-2 font-mono text-[11px] flex items-center justify-between gap-3">
         <span className="text-zinc-500 shrink-0">
           <span className="text-orange-500">$</span> create-morax
         </span>
@@ -265,23 +257,23 @@ export const InteractivePromptVisual = () => {
   );
 };
 
-// 2. Phase 02 — Dynamic Scaffolding Isometric Pipeline + Spinning Rotor
+// 2. Phase 02 — Isometric Radial Dispatch Ring + 3 Parallel Generator Pods
 export const DynamicScaffoldingVisual = () => {
   const commands = [
     {
       cmd: 'bunx create-next-app@latest',
       detail: 'apps/web',
-      tierIdx: 0,
+      podIdx: 0,
     },
     {
       cmd: 'bunx shadcn@latest init',
       detail: 'Tailwind v4 + Base UI',
-      tierIdx: 1,
+      podIdx: 1,
     },
     {
       cmd: 'bunx skills add ...',
       detail: '.agents/skills',
-      tierIdx: 2,
+      podIdx: 2,
     },
   ];
 
@@ -295,97 +287,123 @@ export const DynamicScaffoldingVisual = () => {
   }, [commands.length]);
 
   const current = commands[cmdIdx];
+  const cx = 180;
+  const cy = 152;
+  const [cxHub, cyHub] = projectIso(-54, 24, 0, cx, cy);
 
-  // Unified 3D isometric coordinate origin
-  const cx = 172;
-  const cy = 162;
-
-  const [cxCli, cyCli] = projectIso(-46, 42, 0, cx, cy);
-  const [cxStack, cyStack] = projectIso(24, -12, 0, cx, cy);
-
-  const tiers = [0, 26, 52];
-  const blades = [0, 45, 90, 135, 180, 225, 270, 315];
-
-  const conduitPaths = [
-    isoLinePath(
-      [
-        [-21, 42, 7],
-        [8, 42, 7],
-        [8, 28, 7],
-      ],
-      cx,
-      cy,
-    ),
-    isoLinePath(
-      [
-        [8, 42, 7],
-        [8, 42, 32],
-        [8, 28, 32],
-      ],
-      cx,
-      cy,
-    ),
-    isoLinePath(
-      [
-        [8, 42, 32],
-        [8, 42, 58],
-        [8, 28, 58],
-      ],
-      cx,
-      cy,
-    ),
+  const pods = [
+    { label: 'NEXT', u: 44, v: -36 },
+    { label: 'UI', u: 44, v: 4 },
+    { label: 'SKILLS', u: 44, v: 44 },
   ];
 
-  const rightBusPath = isoLinePath(
-    [
-      [62, -20, 6],
-      [74, -20, 6],
-      [74, -20, 58],
-      [62, -20, 58],
-    ],
-    cx,
-    cy,
-  );
-
   return (
-    <div className="w-full max-w-md flex flex-col items-center gap-3 select-none">
+    <div className="w-full max-w-xl flex flex-col items-center gap-3 select-none">
       <svg
-        viewBox="0 0 320 250"
-        className="w-full h-56 overflow-visible"
+        viewBox="0 0 360 280"
+        className="w-full h-[346px] overflow-visible"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
       >
-        {/* Left-front CLI generator module */}
+        {/* Parallel radial conduits from Dispatch Hub -> 3 Generator Pods */}
+        {pods.map((pod, idx) => {
+          const active = current.podIdx === idx;
+          const d = isoLinePath(
+            [
+              [-20, 24, 6],
+              [2, 24, 6],
+              [2, pod.v, 6],
+              [18, pod.v, 6],
+            ],
+            cx,
+            cy,
+          );
+          return (
+            <g key={pod.label}>
+              <path
+                d={d}
+                stroke={STROKE_DIM}
+                strokeWidth={1.3}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <motion.path
+                d={d}
+                stroke={STROKE}
+                strokeWidth={active ? 2 : 1.3}
+                strokeDasharray="5 12"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                opacity={active ? 1 : 0.45}
+                animate={{ strokeDashoffset: [17, 0] }}
+                transition={{
+                  duration: active ? 0.75 : 1.4,
+                  repeat: Infinity,
+                  ease: 'linear',
+                  delay: idx * 0.15,
+                }}
+              />
+            </g>
+          );
+        })}
+
+        {/* Central-left isometric Dispatch Hub */}
         <IsoSlab
-          cx={cxCli}
-          cy={cyCli}
+          cx={cxHub}
+          cy={cyHub}
           zBot={0}
-          h={14}
-          rx={25}
-          ry={25}
-          r={6}
-          strokeWidth={1.35}
+          h={12}
+          rx={34}
+          ry={34}
+          r={34}
+          seamOffset={5}
+          strokeWidth={1.45}
         />
 
-        {/* CLI glowing orange prompt pad */}
-        <g transform={isoTopMatrix(cxCli, cyCli, 14)}>
-          <rect
-            x={-16}
-            y={-16}
-            width={32}
-            height={32}
-            rx={5}
-            fill={STROKE}
-            stroke="#fb923c"
-            strokeWidth={0.9}
+        {/* Rotating orbital dispatch ring on top of Hub */}
+        <g transform={isoTopMatrix(cxHub, cyHub, 12)}>
+          <circle
+            cx={0}
+            cy={0}
+            r={26}
+            fill={OCCLUDE}
+            stroke={STROKE_DIM}
+            strokeWidth={1}
           />
+          <motion.g
+            animate={{ rotate: 360 }}
+            transition={{ duration: 9, repeat: Infinity, ease: 'linear' }}
+            style={{ transformOrigin: '0px 0px' }}
+          >
+            <circle
+              cx={0}
+              cy={0}
+              r={20}
+              stroke={STROKE}
+              strokeWidth={1.6}
+              strokeDasharray="10 7"
+            />
+            {[0, 90, 180, 270].map((deg) => {
+              const rad = (deg * Math.PI) / 180;
+              return (
+                <circle
+                  key={deg}
+                  cx={fmt(Math.cos(rad) * 20)}
+                  cy={fmt(Math.sin(rad) * 20)}
+                  r={2}
+                  fill={STROKE}
+                />
+              );
+            })}
+          </motion.g>
+          <circle cx={0} cy={0} r={10} fill={STROKE} />
           <text
             x={0}
-            y={5}
+            y={3}
             textAnchor="middle"
             fill={OCCLUDE}
-            fontSize="13"
+            fontSize="8.5"
             fontWeight="800"
             fontFamily="ui-monospace, monospace"
           >
@@ -393,162 +411,73 @@ export const DynamicScaffoldingVisual = () => {
           </text>
         </g>
 
-        {/* Three stacked isometric orchestrator tiers */}
-        {tiers.map((z, idx) => {
-          const active = current.tierIdx === idx;
+        {/* Three parallel isometric Generator Pods */}
+        {pods.map((pod, idx) => {
+          const active = current.podIdx === idx;
+          const [px, py] = projectIso(pod.u, pod.v, 0, cx, cy);
           return (
-            <g key={z}>
+            <g key={pod.label}>
               <IsoSlab
-                cx={cxStack}
-                cy={cyStack}
-                zBot={z}
+                cx={px}
+                cy={py}
+                zBot={0}
                 h={11}
-                rx={38}
-                ry={38}
+                rx={26}
+                ry={18}
                 r={5}
                 stroke={active ? STROKE : STROKE_DIM}
-                strokeWidth={active ? 1.5 : 1.15}
+                strokeWidth={active ? 1.55 : 1.15}
               />
-
-              {/* Left wall vents */}
-              <g
-                transform={isoLeftWallMatrix(-38, 38, z + 11, cxStack, cyStack)}
-              >
-                {[9, 14, 19, 24].map((xPos) => (
-                  <line
-                    key={xPos}
-                    x1={xPos}
-                    y1={3.5}
-                    x2={xPos}
-                    y2={8}
-                    stroke={active ? STROKE : STROKE_DIM}
-                    strokeWidth={1.2}
-                    strokeLinecap="round"
-                  />
-                ))}
-              </g>
-
-              {/* Right wall live indicator bar */}
-              <g
-                transform={isoRightWallMatrix(38, 38, z + 11, cxStack, cyStack)}
-              >
-                <line
-                  x1={12}
-                  y1={5.5}
-                  x2={32}
-                  y2={5.5}
+              <g transform={isoTopMatrix(px, py, 11)}>
+                <rect
+                  x={-20}
+                  y={-12}
+                  width={40}
+                  height={24}
+                  rx={3}
+                  fill={OCCLUDE}
                   stroke={active ? STROKE : STROKE_DIM}
-                  strokeWidth={1.4}
-                  strokeLinecap="round"
+                  strokeWidth={0.9}
                 />
-                <circle
-                  cx={62}
-                  cy={5.5}
-                  r={1.5}
+                <text
+                  x={-15}
+                  y={-2}
                   fill={active ? STROKE : STROKE_DIM}
+                  fontSize="7"
+                  fontWeight="700"
+                  fontFamily="ui-monospace, monospace"
+                >
+                  {pod.label}
+                </text>
+                {/* Progress bar track */}
+                <rect
+                  x={-15}
+                  y={4}
+                  width={30}
+                  height={3.5}
+                  rx={1.5}
+                  fill="#18181b"
+                />
+                <motion.rect
+                  x={-15}
+                  y={4}
+                  height={3.5}
+                  rx={1.5}
+                  fill={active ? STROKE : STROKE_DIM}
+                  animate={{ width: active ? [6, 30] : 30 }}
+                  transition={{
+                    duration: active ? 1.4 : 0.3,
+                    ease: [0.23, 1, 0.32, 1],
+                  }}
                 />
               </g>
             </g>
           );
         })}
-
-        {/* Orthogonal conduits linking CLI -> 3-tier orchestrator (animated pulse flow) */}
-        {conduitPaths.map((d, idx) => (
-          <g key={idx}>
-            <path
-              d={d}
-              stroke={STROKE_DIM}
-              strokeWidth={1.4}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-            <motion.path
-              d={d}
-              stroke={STROKE}
-              strokeWidth={1.8}
-              strokeDasharray="6 14"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              animate={{ strokeDashoffset: [20, 0] }}
-              transition={{
-                duration: 0.9,
-                repeat: Infinity,
-                ease: 'linear',
-                delay: idx * 0.15,
-              }}
-            />
-          </g>
-        ))}
-
-        {/* Right-flank feedback bus */}
-        <path
-          d={rightBusPath}
-          stroke={STROKE_DIM}
-          strokeWidth={1.3}
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-        <motion.path
-          d={rightBusPath}
-          stroke={STROKE}
-          strokeWidth={1.6}
-          strokeDasharray="5 15"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          animate={{ strokeDashoffset: [20, 0] }}
-          transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
-        />
-
-        {/* Top recessed turbine module */}
-        <IsoSlab
-          cx={cxStack}
-          cy={cyStack}
-          zBot={66}
-          h={8}
-          rx={24}
-          ry={24}
-          r={6}
-          strokeWidth={1.35}
-        />
-
-        {/* Continuously rotating 8-blade Morax turbine mapped flush on isometric top */}
-        <g transform={isoTopMatrix(cxStack, cyStack, 74)}>
-          <circle
-            cx={0}
-            cy={0}
-            r={18}
-            fill={OCCLUDE}
-            stroke={STROKE_DIM}
-            strokeWidth={0.9}
-          />
-          <motion.g
-            animate={{ rotate: 360 }}
-            transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-            style={{ transformOrigin: '0px 0px' }}
-          >
-            {blades.map((deg) => (
-              <g key={deg} transform={`rotate(${deg})`}>
-                <path
-                  d="M -1.4 -15.5 L 4 -14 C 5.5 -10.5 3.5 -7 1.4 -6 L -2 -7.2 C -2.8 -10.5 -2.2 -13.5 -1.4 -15.5 Z"
-                  fill={STROKE}
-                />
-              </g>
-            ))}
-          </motion.g>
-          <circle
-            cx={0}
-            cy={0}
-            r={5}
-            fill={OCCLUDE}
-            stroke={STROKE}
-            strokeWidth={1.2}
-          />
-          <circle cx={0} cy={0} r={1.8} fill={STROKE} />
-        </g>
       </svg>
 
       {/* Compact single-line live command strip */}
-      <div className="w-full max-w-sm bg-[#060606] border border-zinc-800/90 border-dashed px-3.5 py-2 font-mono text-[11px] flex items-center justify-between gap-3">
+      <div className="w-full max-w-md bg-[#060606] border border-zinc-800/90 border-dashed px-3.5 py-2 font-mono text-[11px] flex items-center justify-between gap-3">
         <AnimatePresence mode="wait">
           <motion.span
             key={current.cmd}
@@ -569,260 +498,214 @@ export const DynamicScaffoldingVisual = () => {
   );
 };
 
-// 3. Phase 03 — Workspace Resolution Isometric Dual-Layer Symlink Matrix
+// 3. Phase 03 — Isometric Diamond Star-Mesh (`workspace:*` Core <-> 4 Nodes)
 export const WorkspaceResolutionVisual = () => {
-  const cx = 160;
-  const cy = 178;
+  const cx = 180;
+  const cy = 152;
 
-  // 4 vertical symlink pillars connecting @packages/* (z=14) -> apps/* (z=54)
-  const symlinkBeams: Array<{ u: number; v: number; delay: number }> = [
-    { u: -28, v: 28, delay: 0 },
-    { u: 28, v: 28, delay: 0.3 },
-    { u: 28, v: -28, delay: 0.6 },
-    { u: 0, v: 0, delay: 0.45 },
+  const nodes = [
+    { id: 'web', label: 'WEB', u: -54, v: -54, delay: 0 },
+    { id: 'ui', label: 'UI', u: 54, v: -54, delay: 0.25 },
+    { id: 'srv', label: 'API', u: -54, v: 54, delay: 0.5 },
+    { id: 'db', label: 'DB', u: 54, v: 54, delay: 0.75 },
+  ];
+
+  const crossLinks: Array<[number, number, number, number]> = [
+    [-54, -54, 54, -54],
+    [-54, 54, 54, 54],
   ];
 
   return (
-    <div className="w-full max-w-md flex flex-col items-center gap-3 select-none">
+    <div className="w-full max-w-xl flex flex-col items-center gap-3 select-none">
       <svg
-        viewBox="0 0 320 250"
-        className="w-full h-56 overflow-visible"
+        viewBox="0 0 360 280"
+        className="w-full h-[346px] overflow-visible"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
       >
-        {/* Lower foundation deck: @packages/* */}
-        <IsoSlab
-          cx={cx}
-          cy={cy}
-          zBot={0}
-          h={14}
-          rx={56}
-          ry={56}
-          r={10}
-          strokeWidth={1.35}
-        />
-
-        {/* Package sockets etched onto lower deck */}
-        <g transform={isoTopMatrix(cx, cy, 14)}>
+        {/* Flat isometric coordinate grid diamond */}
+        <g transform={isoTopMatrix(cx, cy, 0)}>
           <rect
-            x={-42}
-            y={-42}
-            width={84}
-            height={84}
-            rx={7}
+            x={-72}
+            y={-72}
+            width={144}
+            height={144}
+            rx={12}
             fill={OCCLUDE}
             stroke={STROKE_DIM}
-            strokeWidth={1}
+            strokeWidth={0.9}
+            strokeDasharray="4 4"
+            opacity={0.65}
           />
-          {/* Cross-package trace */}
-          <line
-            x1={-28}
-            y1={28}
-            x2={28}
-            y2={-28}
-            stroke={STROKE_DIM}
-            strokeWidth={1}
-            strokeDasharray="3 3"
+          {/* Expanding radial resolution sonar */}
+          <motion.rect
+            x={-34}
+            y={-34}
+            width={68}
+            height={68}
+            rx={9}
+            fill="none"
+            stroke={STROKE}
+            strokeWidth={1.1}
+            style={{ transformOrigin: '0px 0px' }}
+            animate={{ scale: [0.9, 1.55], opacity: [0.75, 0] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
           />
-          <line
-            x1={-28}
-            y1={-28}
-            x2={28}
-            y2={28}
-            stroke={STROKE_DIM}
-            strokeWidth={1}
-            strokeDasharray="3 3"
-          />
-          {/* Corner socket pads */}
-          {[
-            [-28, 28],
-            [28, 28],
-            [28, -28],
-          ].map(([sx, sy], idx) => (
-            <rect
-              key={idx}
-              x={sx - 7}
-              y={sy - 7}
-              width={14}
-              height={14}
-              rx={3}
-              fill={OCCLUDE}
-              stroke={STROKE}
-              strokeWidth={1.1}
-            />
-          ))}
         </g>
 
-        {/* Lower deck vents */}
-        <g transform={isoLeftWallMatrix(-56, 56, 14, cx, cy)}>
-          {[18, 23, 28, 33].map((xPos) => (
-            <line
-              key={xPos}
-              x1={xPos}
-              y1={4}
-              x2={xPos}
-              y2={10}
-              stroke={STROKE}
-              strokeWidth={1.3}
-              strokeLinecap="round"
-            />
-          ))}
-        </g>
-
-        {/* Animated vertical symlink energy beams & rising packets */}
-        {symlinkBeams.map((beam, idx) => {
-          const [x1, y1] = projectIso(beam.u, beam.v, 14, cx, cy);
-          const [x2, y2] = projectIso(beam.u, beam.v, 54, cx, cy);
-          const d = `M ${fmt(x1)} ${fmt(y1)} L ${fmt(x2)} ${fmt(y2)}`;
-
+        {/* Cross-package horizontal symlink traces */}
+        {crossLinks.map(([u1, v1, u2, v2], idx) => {
+          const d = isoLinePath(
+            [
+              [u1, v1, 5],
+              [u2, v2, 5],
+            ],
+            cx,
+            cy,
+          );
           return (
-            <g key={idx}>
-              <path
-                d={d}
-                stroke={STROKE_DIM}
-                strokeWidth={1.5}
-                strokeLinecap="round"
-              />
+            <path
+              key={idx}
+              d={d}
+              stroke={STROKE_DIM}
+              strokeWidth={1}
+              strokeDasharray="3 4"
+            />
+          );
+        })}
+
+        {/* Radial symlink beams + moving packets between center hub & 4 nodes */}
+        {nodes.map((node) => {
+          const [hx, hy] = projectIso(0, 0, 10, cx, cy);
+          const [nx, ny] = projectIso(node.u, node.v, 5, cx, cy);
+          const d = `M ${fmt(hx)} ${fmt(hy)} L ${fmt(nx)} ${fmt(ny)}`;
+          return (
+            <g key={node.id}>
+              <path d={d} stroke={STROKE_DIM} strokeWidth={1.3} />
               <motion.path
                 d={d}
                 stroke={STROKE}
                 strokeWidth={1.7}
                 strokeDasharray="5 10"
-                strokeLinecap="round"
                 animate={{ strokeDashoffset: [15, 0] }}
                 transition={{
                   duration: 0.9,
                   repeat: Infinity,
                   ease: 'linear',
-                  delay: beam.delay,
+                  delay: node.delay,
                 }}
               />
               <motion.circle
-                r={2.5}
+                r={2.4}
                 fill={STROKE}
                 animate={{
-                  cx: [x1, x2],
-                  cy: [y1, y2],
+                  cx: [hx, nx],
+                  cy: [hy, ny],
                   opacity: [0, 1, 1, 0],
                 }}
                 transition={{
-                  duration: 1.4,
+                  duration: 1.3,
                   repeat: Infinity,
                   ease: 'linear',
-                  delay: beam.delay,
+                  delay: node.delay,
                 }}
               />
             </g>
           );
         })}
 
-        {/* Upper application deck: apps/* */}
+        {/* 4 surrounding satellite app/package nodes (back-to-front order) */}
+        {nodes.map((node) => {
+          const [nx, ny] = projectIso(node.u, node.v, 0, cx, cy);
+          return (
+            <g key={node.id}>
+              <IsoSlab
+                cx={nx}
+                cy={ny}
+                zBot={0}
+                h={9}
+                rx={22}
+                ry={18}
+                r={5}
+                strokeWidth={1.3}
+              />
+              <g transform={isoTopMatrix(nx, ny, 9)}>
+                <rect
+                  x={-15}
+                  y={-11}
+                  width={30}
+                  height={22}
+                  rx={3}
+                  fill={OCCLUDE}
+                  stroke={STROKE_DIM}
+                  strokeWidth={0.9}
+                />
+                <text
+                  x={0}
+                  y={3}
+                  textAnchor="middle"
+                  fill={STROKE}
+                  fontSize="7.5"
+                  fontWeight="700"
+                  fontFamily="ui-monospace, monospace"
+                >
+                  {node.label}
+                </text>
+              </g>
+            </g>
+          );
+        })}
+
+        {/* Center elevated `workspace:*` core prism */}
         <IsoSlab
           cx={cx}
           cy={cy}
-          zBot={52}
+          zBot={8}
           h={14}
-          rx={56}
-          ry={56}
-          r={10}
-          strokeWidth={1.4}
+          rx={27}
+          ry={27}
+          r={7}
+          seamOffset={5}
+          strokeWidth={1.5}
         />
 
-        {/* Upper deck vents & right status bar */}
-        <g transform={isoLeftWallMatrix(-56, 56, 66, cx, cy)}>
-          {[18, 23, 28, 33].map((xPos) => (
-            <line
-              key={xPos}
-              x1={xPos}
-              y1={4}
-              x2={xPos}
-              y2={10}
-              stroke={STROKE}
-              strokeWidth={1.3}
-              strokeLinecap="round"
-            />
-          ))}
-        </g>
-        <g transform={isoRightWallMatrix(56, 56, 66, cx, cy)}>
-          <line
-            x1={22}
-            y1={7}
-            x2={50}
-            y2={7}
-            stroke={STROKE}
-            strokeWidth={1.5}
-            strokeLinecap="round"
-          />
-          <circle cx={60} cy={7} r={1.6} fill={STROKE} />
-        </g>
-
-        {/* Upper deck recessed track + animated beacon ring */}
-        <g transform={isoTopMatrix(cx, cy, 66)}>
+        <g transform={isoTopMatrix(cx, cy, 22)}>
           <rect
-            x={-41}
-            y={-41}
-            width={82}
-            height={82}
-            rx={7}
-            fill={OCCLUDE}
-            stroke={STROKE_DIM}
-            strokeWidth={1}
+            x={-19}
+            y={-19}
+            width={38}
+            height={38}
+            rx={5}
+            fill={STROKE}
+            stroke="#fb923c"
+            strokeWidth={0.9}
           />
-          <motion.rect
-            x={-30}
-            y={-30}
-            width={60}
-            height={60}
-            rx={7}
-            fill="none"
-            stroke={STROKE}
-            strokeWidth={1}
-            style={{ transformOrigin: '0px 0px' }}
-            animate={{ opacity: [0.7, 0.15, 0.7], scale: [1, 1.08, 1] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        </g>
-
-        {/* Center elevated symlink badge */}
-        <IsoSlab
-          cx={cx}
-          cy={cy}
-          zBot={71}
-          h={8}
-          rx={24}
-          ry={24}
-          r={6}
-          strokeWidth={1.4}
-        />
-
-        {/* Glowing interlocked symlink rings */}
-        <g transform={isoTopMatrix(cx, cy, 79)}>
           <rect
-            x={-12}
-            y={-5.5}
-            width={14}
-            height={11}
-            rx={5.5}
-            stroke={STROKE}
-            strokeWidth={1.8}
+            x={-11}
+            y={-5}
+            width={13}
+            height={10}
+            rx={5}
+            stroke={OCCLUDE}
+            strokeWidth={2}
             fill="none"
           />
           <rect
             x={-2}
-            y={-5.5}
-            width={14}
-            height={11}
-            rx={5.5}
-            stroke={STROKE}
-            strokeWidth={1.8}
+            y={-5}
+            width={13}
+            height={10}
+            rx={5}
+            stroke={OCCLUDE}
+            strokeWidth={2}
             fill="none"
           />
         </g>
       </svg>
 
       {/* Compact workspace symlink status strip */}
-      <div className="w-full max-w-sm bg-[#060606] border border-zinc-800/90 border-dashed px-3.5 py-2 font-mono text-[11px] flex items-center justify-between gap-3">
+      <div className="w-full max-w-md bg-[#060606] border border-zinc-800/90 border-dashed px-3.5 py-2 font-mono text-[11px] flex items-center justify-between gap-3">
         <span className="text-zinc-400 truncate">pnpm-workspace.yaml</span>
         <span className="inline-flex items-center gap-1.5 text-orange-400 shrink-0">
           <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />

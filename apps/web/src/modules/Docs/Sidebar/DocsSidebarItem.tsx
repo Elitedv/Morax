@@ -216,8 +216,8 @@ export const DocsSidebarItem = ({
           className={cn(
             'transition-colors duration-200',
             isActive
-              ? 'text-orange-400'
-              : 'text-zinc-500 group-data-[active=true]:text-orange-400 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-zinc-200',
+              ? 'text-orange-500'
+              : 'text-zinc-500 group-data-[active=true]:text-orange-500 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-zinc-200',
           )}
         >
           {renderIcon(item.icon)}

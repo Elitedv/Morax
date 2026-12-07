@@ -1,5 +1,7 @@
 import { INTRODUCTION_TOC } from './Pages/IntroductionContent';
 import { COMPARISON_TOC } from './Pages/ComparisonContent';
+import { SKILLS_TOC } from './Pages/SkillsContent';
+import { UPGRADE_SKILL_TOC } from './Pages/UpgradeSkillContent';
 import { INSTALLATION_TOC } from './Pages/InstallationContent';
 import { BASIC_USAGE_TOC } from './Pages/BasicUsageContent';
 import { NEXTJS_TOC } from './Pages/NextjsContent';
@@ -72,6 +74,22 @@ export const getDocMeta = (slug = 'introduction'): DocMetadata => {
           'Why Morax vs. Traditional Boilerplates, Turborepo, & Manual Setups.',
         toc: COMPARISON_TOC,
         rawMarkdown: `# Comparison\n\nHow Morax compares to static boilerplates, Turborepo, and standalone CLIs.`,
+      };
+    case 'skills':
+      return {
+        title: 'Morax Skill',
+        subtitle:
+          'Autonomous AI agent skill for scaffolding and configuring Morax PNPM monorepos.',
+        toc: SKILLS_TOC,
+        rawMarkdown: `# Morax Skill\n\nUpcoming AI agent skill enabling coding assistants to scaffold and wire Morax PNPM monorepos independently.`,
+      };
+    case 'upgrade-skill':
+      return {
+        title: 'Upgrade Skill',
+        subtitle:
+          'Installable public AI agent skill for Morax monorepo upgrades and refactors.',
+        toc: UPGRADE_SKILL_TOC,
+        rawMarkdown: `# Upgrade Skill\n\nInstall the official monorepo-essential-upgrades skill via \`npx skills add Elitedv/morax --skill monorepo-essential-upgrades\`.`,
       };
     case 'installation':
       return {

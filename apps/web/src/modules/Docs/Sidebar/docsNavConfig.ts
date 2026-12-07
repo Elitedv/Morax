@@ -43,6 +43,20 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
         icon: 'comparison',
       },
       {
+        id: 'skills',
+        title: 'Skill',
+        href: '/docs/skills',
+        icon: 'bot',
+        badge: 'SOON',
+      },
+      {
+        id: 'upgrade-skill',
+        title: 'Upgrade Skill',
+        href: '/docs/upgrade-skill',
+        icon: 'sliders',
+        badge: 'NEW',
+      },
+      {
         id: 'installation',
         title: 'Installation',
         href: '/docs/installation',
@@ -137,7 +151,6 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
         title: 'Skills & Rules',
         href: '/docs/ai-skills',
         icon: 'bot',
-        badge: 'NEW',
       },
     ],
   },

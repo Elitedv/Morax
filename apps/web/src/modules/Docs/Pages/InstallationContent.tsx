@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Terminal, Cpu } from 'lucide-react';
 import DocsCodeBlock from '../components/DocsCodeBlock';
+import { CommandBox } from '@/components/command-box';
 
 export const INSTALLATION_TOC = [
   { id: 'prerequisites', label: 'Prerequisites' },
@@ -56,10 +57,17 @@ export const InstallationContent = () => {
           You don’t need to install anything globally. You can run Morax
           directly using your preferred runner:
         </p>
-        <DocsCodeBlock
-          code="npm create morax@latest"
-          language="bash"
-          title="npm"
+        <CommandBox
+          className="dark"
+          defaultPackageManager="pnpm"
+          packageManagers={['pnpm', 'npm', 'bun', 'yarn']}
+          showPrompt
+          commands={{
+            pnpm: { runner: 'pnpm', command: 'pnpm create morax@latest' },
+            npm: { runner: 'npm', command: 'npm create morax@latest' },
+            bun: { runner: 'bun', command: 'bun create morax@latest' },
+            yarn: { runner: 'yarn', command: 'yarn create morax' },
+          }}
         />
       </section>
 
@@ -126,10 +134,17 @@ export const InstallationContent = () => {
           </code>{' '}
           command available globally in your terminal:
         </p>
-        <DocsCodeBlock
-          code={`# Install globally via pnpm\npnpm add -g create-morax\n\n# Or via npm\nnpm install -g create-morax\n\n# Run anytime with\nmorax`}
-          language="bash"
-          title="Global Install"
+        <CommandBox
+          className="dark"
+          defaultPackageManager="pnpm"
+          packageManagers={['pnpm', 'npm', 'bun', 'yarn']}
+          showPrompt
+          commands={{
+            pnpm: { runner: 'pnpm', command: 'pnpm add -g create-morax' },
+            npm: { runner: 'npm', command: 'npm install -g create-morax' },
+            bun: { runner: 'bun', command: 'bun add -g create-morax' },
+            yarn: { runner: 'yarn', command: 'yarn global add create-morax' },
+          }}
         />
       </section>
 

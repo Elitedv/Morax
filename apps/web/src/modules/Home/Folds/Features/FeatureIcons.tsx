@@ -1,4 +1,8 @@
-import React from 'react';
+'use client';
+
+import React, { useRef } from 'react';
+import { motion, useInView } from 'motion/react';
+import { useShouldReduceMotion } from '@animate-ui/react/utils/motion';
 import {
   STROKE,
   STROKE_DIM,
@@ -13,8 +17,17 @@ import {
   IsoSlab,
 } from '../../components/IsometricPrimitives';
 
+/** Pauses ambient wireframe loops when off-screen or when reduced motion is enabled. */
+function useWireframeMotion() {
+  const ref = useRef<SVGSVGElement>(null);
+  const isInView = useInView(ref, { amount: 0.15 });
+  const shouldReduceMotion = useShouldReduceMotion();
+  return { ref, active: isInView && !shouldReduceMotion };
+}
+
 // 1. Zero-Config Workspaces — Isometric stacked workspace plates rising from a cylindrical hub
 const WorkspaceConfigWireframe = () => {
+  const { ref, active } = useWireframeMotion();
   const cx = 120;
   const cy = 148;
 
@@ -29,6 +42,7 @@ const WorkspaceConfigWireframe = () => {
 
   return (
     <svg
+      ref={ref}
       viewBox="0 0 240 200"
       className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
@@ -133,7 +147,17 @@ const WorkspaceConfigWireframe = () => {
         );
 
         return (
-          <g key={idx}>
+          <motion.g
+            key={idx}
+            animate={active ? { y: [0, -2.5, 0] } : { y: 0 }}
+            transition={{
+              duration: 3.6,
+              repeat: Infinity,
+              repeatType: 'loop',
+              ease: 'easeInOut',
+              delay: idx * 0.4,
+            }}
+          >
             <path
               d={topRim}
               fill={OCCLUDE}
@@ -189,41 +213,51 @@ const WorkspaceConfigWireframe = () => {
               {/* Gear emblem on the frontmost workspace blade */}
               {card.hasGear && (
                 <g transform={`translate(${card.width / 2}, 48)`}>
-                  <circle
-                    cx={0}
-                    cy={0}
-                    r={7}
-                    stroke={STROKE}
-                    strokeWidth={1.2}
-                    fill={OCCLUDE}
-                  />
-                  <circle
-                    cx={0}
-                    cy={0}
-                    r={2.8}
-                    stroke={STROKE}
-                    strokeWidth={1.1}
-                    fill={OCCLUDE}
-                  />
-                  {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
-                    const rad = (deg * Math.PI) / 180;
-                    return (
-                      <line
-                        key={deg}
-                        x1={fmt(Math.cos(rad) * 7)}
-                        y1={fmt(Math.sin(rad) * 7)}
-                        x2={fmt(Math.cos(rad) * 10)}
-                        y2={fmt(Math.sin(rad) * 10)}
-                        stroke={STROKE}
-                        strokeWidth={1.5}
-                        strokeLinecap="round"
-                      />
-                    );
-                  })}
+                  <motion.g
+                    style={{ transformOrigin: '0px 0px' }}
+                    animate={active ? { rotate: 360 } : { rotate: 0 }}
+                    transition={{
+                      duration: 14,
+                      repeat: Infinity,
+                      ease: 'linear',
+                    }}
+                  >
+                    <circle
+                      cx={0}
+                      cy={0}
+                      r={7}
+                      stroke={STROKE}
+                      strokeWidth={1.2}
+                      fill={OCCLUDE}
+                    />
+                    <circle
+                      cx={0}
+                      cy={0}
+                      r={2.8}
+                      stroke={STROKE}
+                      strokeWidth={1.1}
+                      fill={OCCLUDE}
+                    />
+                    {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+                      const rad = (deg * Math.PI) / 180;
+                      return (
+                        <line
+                          key={deg}
+                          x1={fmt(Math.cos(rad) * 7)}
+                          y1={fmt(Math.sin(rad) * 7)}
+                          x2={fmt(Math.cos(rad) * 10)}
+                          y2={fmt(Math.sin(rad) * 10)}
+                          stroke={STROKE}
+                          strokeWidth={1.5}
+                          strokeLinecap="round"
+                        />
+                      );
+                    })}
+                  </motion.g>
                 </g>
               )}
             </g>
-          </g>
+          </motion.g>
         );
       })}
     </svg>
@@ -232,12 +266,35 @@ const WorkspaceConfigWireframe = () => {
 
 // 2. Orchestrator Engine — Multi-tier server stack wired with orthogonal interconnects + core module
 const ScaffoldingEngineWireframe = () => {
+  const { ref, active } = useWireframeMotion();
   const cx = 120;
   const cy = 140;
   const tiers = [0, 25, 50];
 
+  const busPathLeft = isoLinePath(
+    [
+      [12, 38, 6],
+      [12, 50, 6],
+      [12, 50, 56],
+      [12, 38, 56],
+    ],
+    cx,
+    cy,
+  );
+  const busPathRight = isoLinePath(
+    [
+      [38, -8, 6],
+      [50, -8, 6],
+      [50, -8, 56],
+      [38, -8, 56],
+    ],
+    cx,
+    cy,
+  );
+
   return (
     <svg
+      ref={ref}
       viewBox="0 0 240 200"
       className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
@@ -272,7 +329,19 @@ const ScaffoldingEngineWireframe = () => {
                 strokeLinecap="round"
               />
             ))}
-            <circle cx={65} cy={5.8} r={1.4} fill={STROKE} />
+            <motion.circle
+              cx={65}
+              cy={5.8}
+              r={1.4}
+              fill={STROKE}
+              animate={active ? { opacity: [0.35, 1, 0.35] } : { opacity: 1 }}
+              transition={{
+                duration: 2.2,
+                repeat: Infinity,
+                ease: 'easeInOut',
+                delay: idx * 0.35,
+              }}
+            />
           </g>
 
           {/* Right wall status indicator bar */}
@@ -286,28 +355,59 @@ const ScaffoldingEngineWireframe = () => {
               strokeWidth={1.4}
               strokeLinecap="round"
             />
-            <circle cx={60} cy={5.5} r={1.3} fill={STROKE} />
-            <circle cx={66} cy={5.5} r={1.3} fill={STROKE} />
+            <motion.circle
+              cx={60}
+              cy={5.5}
+              r={1.3}
+              fill={STROKE}
+              animate={active ? { opacity: [0.35, 1, 0.35] } : { opacity: 1 }}
+              transition={{
+                duration: 2.2,
+                repeat: Infinity,
+                ease: 'easeInOut',
+                delay: idx * 0.35 + 0.2,
+              }}
+            />
+            <motion.circle
+              cx={66}
+              cy={5.5}
+              r={1.3}
+              fill={STROKE}
+              animate={active ? { opacity: [0.35, 1, 0.35] } : { opacity: 1 }}
+              transition={{
+                duration: 2.2,
+                repeat: Infinity,
+                ease: 'easeInOut',
+                delay: idx * 0.35 + 0.4,
+              }}
+            />
           </g>
         </g>
       ))}
 
       {/* Orthogonal bus routing pipelines connecting layers (clear of vents and bars) */}
       <path
-        d={isoLinePath(
-          [
-            [12, 38, 6],
-            [12, 50, 6],
-            [12, 50, 56],
-            [12, 38, 56],
-          ],
-          cx,
-          cy,
-        )}
-        stroke={STROKE}
+        d={busPathLeft}
+        stroke={STROKE_DIM}
         strokeWidth={1.35}
         strokeLinejoin="round"
         strokeLinecap="round"
+      />
+      <motion.path
+        d={busPathLeft}
+        stroke={STROKE}
+        strokeWidth={1.5}
+        strokeDasharray="6 14"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        animate={
+          active ? { strokeDashoffset: [20, 0] } : { strokeDashoffset: 0 }
+        }
+        transition={{
+          duration: 1.6,
+          repeat: Infinity,
+          ease: 'linear',
+        }}
       />
       <path
         d={isoLinePath(
@@ -323,20 +423,28 @@ const ScaffoldingEngineWireframe = () => {
         strokeLinecap="round"
       />
       <path
-        d={isoLinePath(
-          [
-            [38, -8, 6],
-            [50, -8, 6],
-            [50, -8, 56],
-            [38, -8, 56],
-          ],
-          cx,
-          cy,
-        )}
-        stroke={STROKE}
+        d={busPathRight}
+        stroke={STROKE_DIM}
         strokeWidth={1.35}
         strokeLinejoin="round"
         strokeLinecap="round"
+      />
+      <motion.path
+        d={busPathRight}
+        stroke={STROKE}
+        strokeWidth={1.5}
+        strokeDasharray="6 14"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        animate={
+          active ? { strokeDashoffset: [20, 0] } : { strokeDashoffset: 0 }
+        }
+        transition={{
+          duration: 1.6,
+          repeat: Infinity,
+          ease: 'linear',
+          delay: 0.8,
+        }}
       />
       <path
         d={isoLinePath(
@@ -389,12 +497,14 @@ const ScaffoldingEngineWireframe = () => {
           stroke={STROKE}
           strokeWidth={1.2}
         />
-        <path
+        <motion.path
           d="M -6 5 C -10 5 -11 -1 -6 -2 C -5 -7 3 -8 5 -3 C 10 -3 11 5 6 5 Z"
           fill="none"
           stroke={STROKE}
           strokeWidth={1.5}
           strokeLinejoin="round"
+          animate={active ? { opacity: [0.65, 1, 0.65] } : { opacity: 1 }}
+          transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
         />
       </g>
     </svg>
@@ -403,11 +513,13 @@ const ScaffoldingEngineWireframe = () => {
 
 // 3. PNPM Workspaces — Beveled isometric hardware module with solid glowing PNPM top pad
 const PnpmWorkspacesWireframe = () => {
+  const { ref, active } = useWireframeMotion();
   const cx = 120;
   const cy = 112;
 
   return (
     <svg
+      ref={ref}
       viewBox="0 0 240 200"
       className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
@@ -439,7 +551,7 @@ const PnpmWorkspacesWireframe = () => {
           stroke={STROKE_DIM}
           strokeWidth={1.1}
         />
-        <rect
+        <motion.rect
           x={-31}
           y={-31}
           width={62}
@@ -448,6 +560,8 @@ const PnpmWorkspacesWireframe = () => {
           fill={STROKE}
           stroke="#fb923c"
           strokeWidth={1}
+          animate={active ? { opacity: [0.84, 1, 0.84] } : { opacity: 1 }}
+          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
         />
         <text
           x={0}
@@ -465,8 +579,8 @@ const PnpmWorkspacesWireframe = () => {
 
       {/* Left-front wall cooling grille (safely above chamfer seam) */}
       <g transform={isoLeftWallMatrix(-52, 52, 24, cx, cy)}>
-        {[22, 27, 32, 37, 42].map((xPos) => (
-          <line
+        {[22, 27, 32, 37, 42].map((xPos, idx) => (
+          <motion.line
             key={xPos}
             x1={xPos}
             y1={6.5}
@@ -475,6 +589,13 @@ const PnpmWorkspacesWireframe = () => {
             stroke={STROKE}
             strokeWidth={1.3}
             strokeLinecap="round"
+            animate={active ? { opacity: [0.5, 1, 0.5] } : { opacity: 1 }}
+            transition={{
+              duration: 2.2,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: idx * 0.16,
+            }}
           />
         ))}
       </g>
@@ -491,8 +612,27 @@ const PnpmWorkspacesWireframe = () => {
           strokeWidth={1.2}
           fill={OCCLUDE}
         />
-        <circle cx={72} cy={10} r={1.6} fill={STROKE} />
-        <circle cx={78} cy={10} r={1.6} fill={STROKE} />
+        <motion.circle
+          cx={72}
+          cy={10}
+          r={1.6}
+          fill={STROKE}
+          animate={active ? { opacity: [0.3, 1, 0.3] } : { opacity: 1 }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.circle
+          cx={78}
+          cy={10}
+          r={1.6}
+          fill={STROKE}
+          animate={active ? { opacity: [0.3, 1, 0.3] } : { opacity: 1 }}
+          transition={{
+            duration: 1.8,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: 0.6,
+          }}
+        />
       </g>
     </svg>
   );
@@ -500,6 +640,7 @@ const PnpmWorkspacesWireframe = () => {
 
 // 4. Automated Symlinking — Dual-layer linked chassis connected by cross-package pins
 const SymlinkWireframe = () => {
+  const { ref, active } = useWireframeMotion();
   const cx = 120;
   const cy = 140;
 
@@ -513,6 +654,7 @@ const SymlinkWireframe = () => {
 
   return (
     <svg
+      ref={ref}
       viewBox="0 0 240 200"
       className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
@@ -591,115 +733,153 @@ const SymlinkWireframe = () => {
               y1={fmt(y1)}
               x2={fmt(x2)}
               y2={fmt(y2)}
-              stroke={STROKE}
+              stroke={STROKE_DIM}
               strokeWidth={1.5}
               strokeLinecap="round"
             />
-            <circle cx={fmt(x1)} cy={fmt(y1)} r={2.3} fill={STROKE} />
+            <motion.line
+              x1={fmt(x1)}
+              y1={fmt(y1)}
+              x2={fmt(x2)}
+              y2={fmt(y2)}
+              stroke={STROKE}
+              strokeWidth={1.6}
+              strokeDasharray="4 8"
+              strokeLinecap="round"
+              animate={
+                active ? { strokeDashoffset: [12, 0] } : { strokeDashoffset: 0 }
+              }
+              transition={{
+                duration: 1.4,
+                repeat: Infinity,
+                ease: 'linear',
+                delay: idx * 0.2,
+              }}
+            />
+            <motion.circle
+              cx={fmt(x1)}
+              cy={fmt(y1)}
+              r={2.3}
+              fill={STROKE}
+              animate={active ? { opacity: [0.55, 1, 0.55] } : { opacity: 1 }}
+              transition={{
+                duration: 1.8,
+                repeat: Infinity,
+                ease: 'easeInOut',
+                delay: idx * 0.25,
+              }}
+            />
           </g>
         );
       })}
 
       {/* Upper floating workspace tray */}
-      <IsoSlab
-        cx={cx}
-        cy={cy}
-        zBot={42}
-        h={12}
-        rx={44}
-        ry={44}
-        r={6}
-        strokeWidth={1.35}
-      />
+      <motion.g
+        animate={active ? { y: [0, -2, 0] } : { y: 0 }}
+        transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <IsoSlab
+          cx={cx}
+          cy={cy}
+          zBot={42}
+          h={12}
+          rx={44}
+          ry={44}
+          r={6}
+          strokeWidth={1.35}
+        />
 
-      {/* Upper tray front vents & port bar */}
-      <g transform={isoLeftWallMatrix(-44, 44, 54, cx, cy)}>
-        {[10, 15, 20, 25].map((xPos) => (
+        {/* Upper tray front vents & port bar */}
+        <g transform={isoLeftWallMatrix(-44, 44, 54, cx, cy)}>
+          {[10, 15, 20, 25].map((xPos) => (
+            <line
+              key={xPos}
+              x1={xPos}
+              y1={3.5}
+              x2={xPos}
+              y2={8.5}
+              stroke={STROKE}
+              strokeWidth={1.3}
+              strokeLinecap="round"
+            />
+          ))}
+        </g>
+        <g transform={isoRightWallMatrix(44, 44, 54, cx, cy)}>
           <line
-            key={xPos}
-            x1={xPos}
-            y1={3.5}
-            x2={xPos}
-            y2={8.5}
+            x1={14}
+            y1={6}
+            x2={36}
+            y2={6}
             stroke={STROKE}
-            strokeWidth={1.3}
+            strokeWidth={1.5}
             strokeLinecap="round"
           />
-        ))}
-      </g>
-      <g transform={isoRightWallMatrix(44, 44, 54, cx, cy)}>
-        <line
-          x1={14}
-          y1={6}
-          x2={36}
-          y2={6}
-          stroke={STROKE}
-          strokeWidth={1.5}
-          strokeLinecap="round"
-        />
-        <circle cx={44} cy={6} r={1.5} fill={STROKE} />
-      </g>
+          <circle cx={44} cy={6} r={1.5} fill={STROKE} />
+        </g>
 
-      {/* Recessed top bay + elevated symlink node badge */}
-      <g transform={isoTopMatrix(cx, cy, 54)}>
-        <rect
-          x={-31}
-          y={-31}
-          width={62}
-          height={62}
-          rx={5}
-          fill={OCCLUDE}
-          stroke={STROKE_DIM}
-          strokeWidth={1}
-        />
-      </g>
+        {/* Recessed top bay + elevated symlink node badge */}
+        <g transform={isoTopMatrix(cx, cy, 54)}>
+          <rect
+            x={-31}
+            y={-31}
+            width={62}
+            height={62}
+            rx={5}
+            fill={OCCLUDE}
+            stroke={STROKE_DIM}
+            strokeWidth={1}
+          />
+        </g>
 
-      <IsoSlab
-        cx={cx}
-        cy={cy}
-        zBot={58}
-        h={7}
-        rx={21}
-        ry={21}
-        r={5}
-        strokeWidth={1.35}
-      />
+        <IsoSlab
+          cx={cx}
+          cy={cy}
+          zBot={58}
+          h={7}
+          rx={21}
+          ry={21}
+          r={5}
+          strokeWidth={1.35}
+        />
 
-      {/* Interlocked link rings inside top plate */}
-      <g transform={isoTopMatrix(cx, cy, 65)}>
-        <rect
-          x={-11}
-          y={-5}
-          width={13}
-          height={10}
-          rx={5}
-          stroke={STROKE}
-          strokeWidth={1.6}
-          fill="none"
-        />
-        <rect
-          x={-2}
-          y={-5}
-          width={13}
-          height={10}
-          rx={5}
-          stroke={STROKE}
-          strokeWidth={1.6}
-          fill="none"
-        />
-      </g>
+        {/* Interlocked link rings inside top plate */}
+        <g transform={isoTopMatrix(cx, cy, 65)}>
+          <rect
+            x={-11}
+            y={-5}
+            width={13}
+            height={10}
+            rx={5}
+            stroke={STROKE}
+            strokeWidth={1.6}
+            fill="none"
+          />
+          <rect
+            x={-2}
+            y={-5}
+            width={13}
+            height={10}
+            rx={5}
+            stroke={STROKE}
+            strokeWidth={1.6}
+            fill="none"
+          />
+        </g>
+      </motion.g>
     </svg>
   );
 };
 
 // 5. Shared UI Components — Isometric beveled chassis housing Morax's 8-blade component rotor
 const SharedUiWireframe = () => {
+  const { ref, active } = useWireframeMotion();
   const cx = 120;
   const cy = 112;
   const blades = [0, 45, 90, 135, 180, 225, 270, 315];
 
   return (
     <svg
+      ref={ref}
       viewBox="0 0 240 200"
       className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
@@ -739,14 +919,20 @@ const SharedUiWireframe = () => {
           stroke={STROKE_DIM}
           strokeWidth={0.9}
         />
-        {blades.map((deg) => (
-          <g key={deg} transform={`rotate(${deg})`}>
-            <path
-              d="M -2 -23 L 6 -21 C 8 -16 5 -11 2 -9 L -2.8 -11 C -3.8 -16 -3.2 -20 -2 -23 Z"
-              fill={STROKE}
-            />
-          </g>
-        ))}
+        <motion.g
+          style={{ transformOrigin: '0px 0px' }}
+          animate={active ? { rotate: 360 } : { rotate: 0 }}
+          transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
+        >
+          {blades.map((deg) => (
+            <g key={deg} transform={`rotate(${deg})`}>
+              <path
+                d="M -2 -23 L 6 -21 C 8 -16 5 -11 2 -9 L -2.8 -11 C -3.8 -16 -3.2 -20 -2 -23 Z"
+                fill={STROKE}
+              />
+            </g>
+          ))}
+        </motion.g>
         <circle
           cx={0}
           cy={0}
@@ -776,9 +962,22 @@ const SharedUiWireframe = () => {
 
       {/* Right-front wall status LEDs (above seam) */}
       <g transform={isoRightWallMatrix(50, 50, 24, cx, cy)}>
-        <circle cx={58} cy={10} r={1.8} fill={STROKE} />
-        <circle cx={66} cy={10} r={1.8} fill={STROKE} />
-        <circle cx={74} cy={10} r={1.8} fill={STROKE} />
+        {[58, 66, 74].map((cxDot, idx) => (
+          <motion.circle
+            key={cxDot}
+            cx={cxDot}
+            cy={10}
+            r={1.8}
+            fill={STROKE}
+            animate={active ? { opacity: [0.3, 1, 0.3] } : { opacity: 1 }}
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: idx * 0.3,
+            }}
+          />
+        ))}
       </g>
     </svg>
   );
@@ -786,12 +985,14 @@ const SharedUiWireframe = () => {
 
 // 6. Full Config Control — Stepped concentric contour hub with glowing solid core pad
 const ConfigControlWireframe = () => {
+  const { ref, active } = useWireframeMotion();
   const cx = 120;
   const cy = 112;
   const ringRadii = [43, 39.5, 36, 32.5, 29];
 
   return (
     <svg
+      ref={ref}
       viewBox="0 0 240 200"
       className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
@@ -813,7 +1014,7 @@ const ConfigControlWireframe = () => {
       {/* Concentric stepped contour rings framing solid orange center pad */}
       <g transform={isoTopMatrix(cx, cy, 26)}>
         {ringRadii.map((half, idx) => (
-          <rect
+          <motion.rect
             key={half}
             x={-half}
             y={-half}
@@ -823,12 +1024,22 @@ const ConfigControlWireframe = () => {
             fill="none"
             stroke={STROKE}
             strokeWidth={0.95}
-            opacity={0.75 + idx * 0.05}
+            animate={
+              active
+                ? { opacity: [0.45, 0.95, 0.45] }
+                : { opacity: 0.75 + idx * 0.05 }
+            }
+            transition={{
+              duration: 2.6,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: (ringRadii.length - 1 - idx) * 0.18,
+            }}
           />
         ))}
 
         {/* Solid glowing central config pad */}
-        <rect
+        <motion.rect
           x={-23}
           y={-23}
           width={46}
@@ -837,15 +1048,30 @@ const ConfigControlWireframe = () => {
           fill={STROKE}
           stroke="#fb923c"
           strokeWidth={1}
+          animate={active ? { opacity: [0.88, 1, 0.88] } : { opacity: 1 }}
+          transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
         />
         <circle cx={0} cy={0} r={3.2} fill={OCCLUDE} />
       </g>
 
       {/* Left-front wall three glowing status indicator dots */}
       <g transform={isoLeftWallMatrix(-49, 49, 26, cx, cy)}>
-        <circle cx={34} cy={13} r={2.4} fill={STROKE} />
-        <circle cx={49} cy={13} r={2.4} fill={STROKE} />
-        <circle cx={64} cy={13} r={2.4} fill={STROKE} />
+        {[34, 49, 64].map((cxDot, idx) => (
+          <motion.circle
+            key={cxDot}
+            cx={cxDot}
+            cy={13}
+            r={2.4}
+            fill={STROKE}
+            animate={active ? { opacity: [0.35, 1, 0.35] } : { opacity: 1 }}
+            transition={{
+              duration: 2.2,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: idx * 0.35,
+            }}
+          />
+        ))}
       </g>
 
       {/* Right-front wall subtle recessed seam */}
