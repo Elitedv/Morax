@@ -74,7 +74,7 @@ export const ServerContent = () => {
 
         <DocsCodeBlock
           code={`// apps/server/src/index.ts (Hono)
-import { env } from '@repo/env';
+import { env } from '@packages/env';
 import { Hono } from 'hono';
 import { serve, getRequestListener } from '@hono/node-server';
 import { cors } from 'hono/cors';
@@ -130,7 +130,7 @@ export default getRequestListener(app.fetch);`}
           code={`// apps/server/src/index.ts (Express)
 import express from 'express';
 import cors from 'cors';
-import { env } from '@repo/env';
+import { env } from '@packages/env';
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -176,8 +176,10 @@ export default app;`}
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
           Both frameworks share the centralized Zod environment package from{' '}
-          <code className="text-orange-400 font-mono text-xs">@repo/env</code>.
-          Ports, CORS origins, and API keys are strictly typed and verified
+          <code className="text-orange-400 font-mono text-xs">
+            @packages/env
+          </code>
+          . Ports, CORS origins, and API keys are strictly typed and verified
           before the server starts.
         </p>
       </section>
@@ -193,11 +195,14 @@ export default app;`}
         <p className="text-zinc-400 text-sm leading-relaxed">
           Whether you run Hono or Express, database queries use the exact same
           shared client from{' '}
-          <code className="text-orange-400 font-mono text-xs">@repo/db</code>:
+          <code className="text-orange-400 font-mono text-xs">
+            @packages/db
+          </code>
+          :
         </p>
 
         <DocsCodeBlock
-          code={`import { db, users } from '@repo/db';
+          code={`import { db, users } from '@packages/db';
 
 // Inside Hono:
 app.get('/api/v1/users', async (c) => {

@@ -17,7 +17,7 @@ export const AuthenticationContent = () => {
       {/* Overview */}
       <section id="overview" className="space-y-4">
         <h2 className="text-2xl font-semibold text-white tracking-tight">
-          Authentication Package (`@repo/auth`)
+          Authentication Package (`@packages/auth`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
           Morax provides complete authentication out-of-the-box using{' '}
@@ -47,8 +47,8 @@ export const AuthenticationContent = () => {
           code={`// packages/auth/src/index.ts
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { db } from '@repo/db';
-import { env } from '@repo/env';
+import { db } from '@packages/db';
+import { env } from '@packages/env';
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -80,7 +80,7 @@ export const auth = betterAuth({
 
         <DocsCodeBlock
           code={`// Inside your server or Next.js route handler
-import { auth } from '@repo/auth';
+import { auth } from '@packages/auth';
 import { toNodeHandler } from 'better-auth/node';
 
 // All auth routes (/api/auth/*) handled automatically

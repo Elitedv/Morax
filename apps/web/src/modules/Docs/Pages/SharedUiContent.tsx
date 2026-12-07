@@ -17,7 +17,7 @@ export const SharedUiContent = () => {
       {/* Overview */}
       <section id="overview" className="space-y-4">
         <h2 className="text-2xl font-semibold text-white tracking-tight">
-          Shared UI Package (`@workspace/ui` / `@repo/ui`)
+          Shared UI Package (`@workspace/ui` / `@packages/ui`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
           The shared UI package provides accessible, customizable components

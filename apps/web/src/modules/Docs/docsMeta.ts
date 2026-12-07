@@ -71,25 +71,25 @@ export const getDocMeta = (slug = 'introduction'): DocMetadata => {
       return {
         title: 'Hono API Server',
         subtitle:
-          'Lightweight, ultrafast web-standards backend scaffolded with @hono/node-server and @repo/db.',
+          'Lightweight, ultrafast web-standards backend scaffolded with @hono/node-server and @packages/db.',
         toc: HONO_SERVER_TOC,
-        rawMarkdown: `# Hono Server in Morax\n\nUltra-fast, lightweight web-standards API server using @hono/node-server and @repo/db.`,
+        rawMarkdown: `# Hono Server in Morax\n\nUltra-fast, lightweight web-standards API server using @hono/node-server and @packages/db.`,
       };
     case 'express-server':
       return {
         title: 'Express API Server',
         subtitle:
-          'Battle-tested, flexible Node.js REST API server with standard middlewares and @repo/db integration.',
+          'Battle-tested, flexible Node.js REST API server with standard middlewares and @packages/db integration.',
         toc: EXPRESS_SERVER_TOC,
-        rawMarkdown: `# Express Server in Morax\n\nProduction-ready Express server scaffolded in apps/server with @repo/db and @repo/env.`,
+        rawMarkdown: `# Express Server in Morax\n\nProduction-ready Express server scaffolded in apps/server with @packages/db and tsdown.`,
       };
     case 'server':
       return {
         title: 'Hono API Server',
         subtitle:
-          'Lightweight, ultrafast web-standards backend scaffolded with @hono/node-server and @repo/db.',
+          'Lightweight, ultrafast web-standards backend scaffolded with @hono/node-server and @packages/db.',
         toc: HONO_SERVER_TOC,
-        rawMarkdown: `# Hono Server in Morax\n\nUltra-fast, lightweight web-standards API server using @hono/node-server and @repo/db.`,
+        rawMarkdown: `# Hono Server in Morax\n\nUltra-fast, lightweight web-standards API server using @hono/node-server and @packages/db.`,
       };
     case 'shared-ui':
       return {
@@ -97,7 +97,7 @@ export const getDocMeta = (slug = 'introduction'): DocMetadata => {
         subtitle:
           'Unified design system and Radix UI primitives shared across Next.js and Vite.',
         toc: SHARED_UI_TOC,
-        rawMarkdown: `# Shared UI (@repo/ui)\n\nZero-build component sharing between frontend applications.`,
+        rawMarkdown: `# Shared UI (@packages/ui)\n\nZero-build component sharing between frontend applications.`,
       };
     case 'database':
       return {
@@ -105,7 +105,7 @@ export const getDocMeta = (slug = 'introduction'): DocMetadata => {
         subtitle:
           'Centralized Drizzle ORM schemas, pooled database clients, and migration tooling.',
         toc: DATABASE_TOC,
-        rawMarkdown: `# Database (@repo/db)\n\nDrizzle ORM models and pooled clients shared across applications.`,
+        rawMarkdown: `# Database (@packages/db)\n\nDrizzle ORM models and pooled clients shared across applications.`,
       };
     case 'authentication':
       return {
@@ -113,15 +113,15 @@ export const getDocMeta = (slug = 'introduction'): DocMetadata => {
         subtitle:
           'End-to-end user authentication, session cookies, and route handlers with Better Auth.',
         toc: AUTH_TOC,
-        rawMarkdown: `# Authentication (@repo/auth)\n\nComplete auth flows powered by Better Auth.`,
+        rawMarkdown: `# Authentication (@packages/auth)\n\nComplete auth flows powered by Better Auth.`,
       };
     case 'environment':
       return {
         title: 'Environment',
         subtitle:
-          'Type-safe Zod runtime environment variable validation across the monorepo.',
+          'Per-app and per-package .env management with strict fail-fast validation.',
         toc: ENV_TOC,
-        rawMarkdown: `# Environment (@repo/env)\n\nStrict type-safe environment validation.`,
+        rawMarkdown: `# Environment Management\n\nScoped .env, .env.example, and .env.production files with strict fail-fast validation.`,
       };
     case 'ai-skills':
       return {

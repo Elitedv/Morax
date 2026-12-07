@@ -7,7 +7,7 @@ export const HONO_SERVER_TOC = [
   { id: 'overview', label: 'Overview' },
   { id: 'structure', label: 'Project Structure' },
   { id: 'server-code', label: 'Server Setup' },
-  { id: 'database', label: 'Database Access (@repo/db)' },
+  { id: 'database', label: 'Database Access (@packages/db)' },
   { id: 'env-cors', label: 'CORS & Environment' },
   { id: 'scripts', label: 'Development & Build' },
   { id: 'deployment', label: 'Docker & Deployment' },
@@ -82,8 +82,8 @@ export const HonoServerContent = () => {
           code={`apps/server/
 ├── src/
 │   └── index.ts          # Hono app instance, middlewares, and route handlers
-├── package.json          # Dependencies: hono, @hono/node-server, @repo/db, @repo/env
-├── tsconfig.json         # Extends @repo/typescript-config
+├── package.json          # Dependencies: hono, @hono/node-server, @packages/db, @packages/env
+├── tsconfig.json         # Extends @packages/typescript-config
 └── Dockerfile            # Multi-stage production container build`}
           language="bash"
         />
@@ -112,7 +112,7 @@ export const HonoServerContent = () => {
 import { serve } from '@hono/node-server';
 import { getRequestListener } from '@hono/node-server';
 import { cors } from 'hono/cors';
-import { db, users } from '@repo/db';
+import { db, users } from '@packages/db';
 
 const app = new Hono();
 
@@ -175,17 +175,17 @@ export default getRequestListener(app.fetch);`}
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
         <h2 className="text-2xl font-semibold text-white tracking-tight">
-          Database Access (`@repo/db`)
+          Database Access (`@packages/db`)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
           Hono connects seamlessly with the shared{' '}
-          <strong className="text-white">@repo/db</strong> package. Drizzle ORM
-          provides type-safe queries and automatic JSON serialization:
+          <strong className="text-white">@packages/db</strong> package. Drizzle
+          ORM provides type-safe queries and automatic JSON serialization:
         </p>
 
         <DocsCodeBlock
           filename="Example Hono CRUD Handler"
-          code={`import { db, users } from '@repo/db';
+          code={`import { db, users } from '@packages/db';
 import { eq } from 'drizzle-orm';
 
 // Fetch user by ID
@@ -220,7 +220,7 @@ app.post('/api/v1/user', async (c) => {
         <p className="text-zinc-400 text-sm leading-relaxed">
           Hono provides built-in CORS middleware with granular origin
           restrictions. Combined with{' '}
-          <strong className="text-white">@repo/env</strong>, all runtime
+          <strong className="text-white">@packages/env</strong>, all runtime
           environment variables are validated at startup:
         </p>
 

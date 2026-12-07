@@ -80,27 +80,6 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
           },
         ],
       },
-      {
-        id: 'api-layer',
-        title: 'API Layer',
-        icon: 'layers',
-        children: [
-          {
-            id: 'trpc',
-            title: 'tRPC',
-            href: '/docs/trpc',
-            icon: 'terminal',
-            badge: 'COMING SOON',
-          },
-          {
-            id: 'orpc',
-            title: 'oRPC',
-            href: '/docs/orpc',
-            icon: 'terminal',
-            badge: 'COMING SOON',
-          },
-        ],
-      },
     ],
   },
   {
@@ -111,7 +90,7 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
         title: 'Shared UI',
         href: '/docs/shared-ui',
         icon: 'palette',
-        badge: 'COMING SOON',
+        badge: 'NEW',
       },
       {
         id: 'database',

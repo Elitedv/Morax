@@ -3,6 +3,7 @@ import MoraxImage from './Folds/MoraxImage';
 import Process from './Folds/Process/Process';
 import Features from './Folds/Features/Features';
 import Workflow from './Folds/Workflow/Workflow';
+import FAQ from './Folds/FAQ/FAQ';
 import BackgroundLines from '@/Shared/BackgroundLines/BackgroundLines';
 import Navbar from '@/Shared/Navbar';
 import CTA from '@/Shared/CTA/CTA';
@@ -24,6 +25,7 @@ const Home = () => {
         <Process />
         <Features />
         <Workflow />
+        <FAQ />
         <CTA />
         <Footer />
       </BackgroundLines>

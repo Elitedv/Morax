@@ -86,7 +86,7 @@ export const TrpcContent = () => {
           title="packages/api/src/routers/user.ts"
           code={`import { z } from 'zod';
 import { router, publicProcedure } from '../trpc';
-import { db, users } from '@repo/db';
+import { db, users } from '@packages/db';
 
 export const userRouter = router({
   list: publicProcedure.query(async () => {
@@ -121,7 +121,7 @@ export const userRouter = router({
           title="apps/server/src/index.ts (Hono Mounting)"
           code={`import { Hono } from 'hono';
 import { trpcServer } from '@hono/trpc-server';
-import { appRouter, createContext } from '@repo/api';
+import { appRouter, createContext } from '@packages/api';
 
 const app = new Hono();
 
