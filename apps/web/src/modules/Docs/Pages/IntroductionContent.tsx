@@ -43,7 +43,7 @@ export const IntroductionContent = () => {
         id="philosophy"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Design Philosophy
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -65,7 +65,7 @@ export const IntroductionContent = () => {
         id="features"
         className="space-y-6 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Key Features
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-fira-code">
@@ -108,7 +108,7 @@ export const IntroductionContent = () => {
         id="next-steps"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Next Steps
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -120,7 +120,7 @@ export const IntroductionContent = () => {
               <span className="text-xs font-mono text-zinc-500">
                 Next Article
               </span>
-              <h3 className="text-white font-medium text-base group-hover:text-orange-400 transition-colors mt-1">
+              <h3 className="text-white font-normal text-base group-hover:text-orange-400 transition-colors mt-1">
                 Comparison & Tradeoffs
               </h3>
               <p className="text-zinc-400 text-xs mt-1">
@@ -141,7 +141,7 @@ export const IntroductionContent = () => {
               <span className="text-xs font-mono text-zinc-500">
                 Jump Straight In
               </span>
-              <h3 className="text-white font-medium text-base group-hover:text-orange-400 transition-colors mt-1">
+              <h3 className="text-white font-normal text-base group-hover:text-orange-400 transition-colors mt-1">
                 Installation Guide
               </h3>
               <p className="text-zinc-400 text-xs mt-1">

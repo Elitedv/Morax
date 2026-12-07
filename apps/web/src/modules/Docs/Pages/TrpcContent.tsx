@@ -21,7 +21,7 @@ export const TrpcContent = () => {
           Coming Soon
         </div>
 
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           tRPC API Layer (`packages/api`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -69,7 +69,7 @@ export const TrpcContent = () => {
         id="monorepo-contract"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Shared Router Architecture
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -109,7 +109,7 @@ export const userRouter = router({
         id="server-adapter"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Server Adapter (Hono / Express)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -144,7 +144,7 @@ export default app;`}
         id="client-usage"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Client Queries & Mutations
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -182,7 +182,7 @@ export function UserList() {
         id="status"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Roadmap & Availability
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

@@ -16,7 +16,7 @@ export const AuthenticationContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Authentication Package (`@packages/auth`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -32,7 +32,7 @@ export const AuthenticationContent = () => {
         id="configuration"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Better Auth Setup
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -70,7 +70,7 @@ export const auth = betterAuth({
         id="node-handler"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Mounting Auth Endpoints
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -95,7 +95,7 @@ app.all('/api/auth/*', toNodeHandler(auth));`}
         id="client-sessions"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Client Authentication
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -129,7 +129,7 @@ export function UserProfile() {
         id="protected-routes"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Route Protection
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

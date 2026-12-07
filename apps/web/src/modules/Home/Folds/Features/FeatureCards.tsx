@@ -25,7 +25,7 @@ export const FeatureCard = ({
   return (
     <div className="relative bg-[#0B0B0B] border border-zinc-800 border-dashed p-7 md:p-8 flex flex-col justify-between select-text hover:border-zinc-700/80 hover:bg-[#0d0d0d] transition-colors duration-300 group">
       {/* Static Isometric Wireframe Stage */}
-      <div className="w-full h-48 flex items-center justify-center mb-6 select-none">
+      <div className="w-full h-64 flex items-center justify-center mb-6 select-none">
         {wireframe}
       </div>
 

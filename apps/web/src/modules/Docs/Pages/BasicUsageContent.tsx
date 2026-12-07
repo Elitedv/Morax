@@ -13,7 +13,7 @@ export const BasicUsageContent = () => {
     <div className="space-y-12">
       {/* Interactive Wizard */}
       <section id="cli-wizard" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           The Interactive Wizard
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -54,7 +54,7 @@ export const BasicUsageContent = () => {
         id="directory-structure"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Monorepo Directory Layout
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -86,7 +86,7 @@ export const BasicUsageContent = () => {
         id="running-scripts"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Running Workspace Commands
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -131,7 +131,7 @@ pnpm --filter desktop dev`}
         id="importing-packages"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Importing Shared Packages
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

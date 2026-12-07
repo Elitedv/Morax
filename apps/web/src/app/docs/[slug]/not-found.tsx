@@ -47,7 +47,7 @@ export default function DocSlugNotFound() {
               4<span className="text-orange-500">0</span>4
             </h1>
 
-            <h2 className="text-xl sm:text-2xl font-sans font-semibold text-white tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-sans font-normal text-white tracking-tight">
               Looking for documentation?
             </h2>
 
@@ -66,7 +66,7 @@ export default function DocSlugNotFound() {
                 className="p-4 bg-zinc-950/60 hover:bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-700 transition-colors group flex flex-col justify-between"
               >
                 <div>
-                  <h3 className="text-white font-medium text-sm group-hover:text-orange-400 transition-colors">
+                  <h3 className="text-white font-normal text-sm group-hover:text-orange-400 transition-colors">
                     {doc.title}
                   </h3>
                   <p className="text-zinc-400 text-xs mt-1 leading-relaxed">

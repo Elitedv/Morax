@@ -36,7 +36,7 @@ export const ComparisonContent = () => {
         id="comparison-matrix"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Feature Matrix
         </h2>
         <div className="overflow-x-auto border border-zinc-800 bg-[#080808] font-fira-code text-xs">
@@ -122,7 +122,7 @@ export const ComparisonContent = () => {
         id="vs-boilerplates"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Morax vs. Static Boilerplates
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -146,7 +146,7 @@ export const ComparisonContent = () => {
         id="vs-turborepo"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Morax vs. Turborepo
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -172,7 +172,7 @@ export const ComparisonContent = () => {
         id="vs-manual"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Morax vs. Manual Setup
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

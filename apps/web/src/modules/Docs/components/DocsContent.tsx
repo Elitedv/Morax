@@ -89,7 +89,7 @@ export const DocsContent = ({ slug = 'installation' }: DocsContentProps) => {
       {/* Header Area matching Better Auth */}
       <div className="border-b border-zinc-900 pb-8 mb-10">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-3">
-          <h1 className="text-3xl sm:text-4xl text-white font-semibold tracking-tight">
+          <h1 className="text-3xl sm:text-4xl text-white font-normal tracking-tight">
             {meta.title}
           </h1>
 

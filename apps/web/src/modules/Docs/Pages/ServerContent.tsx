@@ -17,7 +17,7 @@ export const ServerContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Backend API Server (`apps/server`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -61,7 +61,7 @@ export const ServerContent = () => {
         id="hono-server"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           1. Hono Backend Architecture
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -118,7 +118,7 @@ export default getRequestListener(app.fetch);`}
         id="express-server"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           2. Express Backend Architecture
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -171,7 +171,7 @@ export default app;`}
         id="shared-middleware"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           CORS & Environment Integration
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -189,7 +189,7 @@ export default app;`}
         id="database-access"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Shared Database Access (Drizzle ORM)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -225,7 +225,7 @@ app.get('/api/v1/users', async (req, res) => {
         id="deployment-targets"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Deployment Options
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

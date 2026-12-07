@@ -18,7 +18,7 @@ export const InstallationContent = () => {
     <div className="space-y-12">
       {/* Prerequisites */}
       <section id="prerequisites" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Prerequisites
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -49,7 +49,7 @@ export const InstallationContent = () => {
         id="quick-command"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Quick Start (No Install Needed)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -68,7 +68,7 @@ export const InstallationContent = () => {
         id="package-managers"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Run with Different Package Managers
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -116,7 +116,7 @@ export const InstallationContent = () => {
         id="global-install"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Global CLI Installation (Optional)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -138,7 +138,7 @@ export const InstallationContent = () => {
         id="next-steps"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Ready to Scaffolding
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

@@ -15,7 +15,7 @@ export const EnvironmentContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Environment Management
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -41,7 +41,7 @@ export const EnvironmentContent = () => {
         id="per-app-files"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Per-App &amp; Package .env Files
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -68,7 +68,7 @@ docker/.env                   # POSTGRES_*, REDIS_PORT for Docker Compose`}
         id="strict-validation"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Strict Fail-Fast Validation
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -94,7 +94,7 @@ if (!apiKey) {
         id="client-vs-server"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Server vs. Client Safety
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

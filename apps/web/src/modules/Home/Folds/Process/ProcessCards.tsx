@@ -79,21 +79,19 @@ const ProcessCards = () => {
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Auto-play stepper every 6 seconds
+  // Auto-play stepper every 5 seconds (1 -> 2 -> 3 -> 1)
   useEffect(() => {
-    if (isPlaying) {
-      timerRef.current = setInterval(() => {
-        setActiveTab((prev) => (prev === 3 ? 1 : prev + 1));
-      }, 6000);
-    }
+    if (!isPlaying) return;
+    timerRef.current = setInterval(() => {
+      setActiveTab((prev) => (prev === 3 ? 1 : prev + 1));
+    }, 5000);
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isPlaying]);
+  }, [isPlaying, activeTab]);
 
   const handleTabSelect = (id: number) => {
     setActiveTab(id);
-    setIsPlaying(false); // Pause auto-play on manual interaction
   };
 
   return (

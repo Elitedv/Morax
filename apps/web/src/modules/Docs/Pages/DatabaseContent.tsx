@@ -14,7 +14,7 @@ export const DatabaseContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Database Package (`@packages/db`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -33,7 +33,7 @@ export const DatabaseContent = () => {
         id="schema-definition"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Schema Definitions
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -63,7 +63,7 @@ export type NewUser = typeof users.$inferInsert;`}
         id="db-client"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Pooled Database Client
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -93,7 +93,7 @@ export * from './schema';`}
         id="migrations"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Migrations & Drizzle Studio
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -120,7 +120,7 @@ pnpm --filter @packages/db studio`}
         id="multi-app-access"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Multi-App Access
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

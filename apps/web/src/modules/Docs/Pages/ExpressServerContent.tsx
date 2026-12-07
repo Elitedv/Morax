@@ -18,7 +18,7 @@ export const ExpressServerContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Express API Server (`apps/server`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -68,7 +68,7 @@ export const ExpressServerContent = () => {
         id="structure"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Project Structure
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -93,7 +93,7 @@ export const ExpressServerContent = () => {
         id="server-code"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Server Setup (`src/index.ts`)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -162,7 +162,7 @@ export default app;`}
         id="database"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Database Access (`@packages/db`)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -206,7 +206,7 @@ app.post('/api/v1/user', async (req, res) => {
         id="middleware"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Middleware & Routes
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -237,7 +237,7 @@ userRouter.get('/', async (req, res) => {
         id="scripts"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Development & Build
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -263,7 +263,7 @@ pnpm --filter server build`}
         id="deployment"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Docker & Deployment
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

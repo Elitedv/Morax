@@ -16,7 +16,7 @@ export const AiSkillsContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           AI Agent Skills & Rules (`.agents`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -33,7 +33,7 @@ export const AiSkillsContent = () => {
         id="skills-cli"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Interactive Skills Integration
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -56,7 +56,7 @@ export const AiSkillsContent = () => {
         id="rules-migration"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Automatic Rules Migration Engine
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -76,7 +76,7 @@ export const AiSkillsContent = () => {
         id="supported-agents"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Supported AI Agents & IDEs
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -115,7 +115,7 @@ export const AiSkillsContent = () => {
         id="structure"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Recommended Layout
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

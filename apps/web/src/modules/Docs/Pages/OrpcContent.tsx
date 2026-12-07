@@ -21,7 +21,7 @@ export const OrpcContent = () => {
           Coming Soon
         </div>
 
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           oRPC API Layer (`packages/api`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -70,7 +70,7 @@ export const OrpcContent = () => {
         id="contract-first"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Contract-First Definitions
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -103,7 +103,7 @@ export const listUsersContract = oc
         id="openapi-generation"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           OpenAPI 3.1 & Swagger UI
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -132,7 +132,7 @@ export const spec = generateOpenAPISpec(router, {
         id="hono-mounting"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Mounting on Hono / Web Standards
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -165,7 +165,7 @@ export default app;`}
         id="status"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Roadmap & Availability
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

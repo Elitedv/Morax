@@ -30,7 +30,7 @@ const WorkspaceConfigWireframe = () => {
   return (
     <svg
       viewBox="0 0 240 200"
-      className="w-full h-full max-w-[230px] max-h-[190px]"
+      className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -239,7 +239,7 @@ const ScaffoldingEngineWireframe = () => {
   return (
     <svg
       viewBox="0 0 240 200"
-      className="w-full h-full max-w-[230px] max-h-[190px]"
+      className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -409,7 +409,7 @@ const PnpmWorkspacesWireframe = () => {
   return (
     <svg
       viewBox="0 0 240 200"
-      className="w-full h-full max-w-[230px] max-h-[190px]"
+      className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -514,7 +514,7 @@ const SymlinkWireframe = () => {
   return (
     <svg
       viewBox="0 0 240 200"
-      className="w-full h-full max-w-[230px] max-h-[190px]"
+      className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -701,7 +701,7 @@ const SharedUiWireframe = () => {
   return (
     <svg
       viewBox="0 0 240 200"
-      className="w-full h-full max-w-[230px] max-h-[190px]"
+      className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -793,7 +793,7 @@ const ConfigControlWireframe = () => {
   return (
     <svg
       viewBox="0 0 240 200"
-      className="w-full h-full max-w-[230px] max-h-[190px]"
+      className="w-full h-full max-w-[300px] max-h-[248px]"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
