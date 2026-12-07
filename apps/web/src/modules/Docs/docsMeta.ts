@@ -25,6 +25,44 @@ export interface DocMetadata {
   rawMarkdown: string;
 }
 
+const SITE_URL = 'https://morax.elitedev.space/';
+
+/**
+ * Builds a structured documentation prompt for AI coding agents or chat assistants.
+ */
+export const buildDocPrompt = ({
+  slug,
+  meta,
+  variant = 'agent',
+}: {
+  slug?: string;
+  meta: DocMetadata;
+  variant?: 'agent' | 'chat';
+}): string => {
+  const docUrl = slug
+    ? `https://morax.elitedev.space/docs/${slug}`
+    : 'https://morax.elitedev.space/docs';
+
+  const sections =
+    meta.toc.length > 0
+      ? `\n\nSections Covered:\n${meta.toc.map((item) => `- ${item.label}`).join('\n')}`
+      : '';
+
+  if (variant === 'agent') {
+    return [
+      `Use the following Morax (create-morax — PNPM Workspace & Monorepo Scaffolder CLI) documentation as context while helping me in my codebase:`,
+      `\nDocumentation Page: "${meta.title}"`,
+      `Summary: ${meta.subtitle}`,
+      `Docs URL: ${docUrl}`,
+      `Website: ${SITE_URL}${sections}`,
+      `\nOverview:\n${meta.rawMarkdown}`,
+      `\nInstructions:\n- Follow Morax PNPM workspace conventions, internal @packages/* symlinks, and per-app .env architecture.\n- Reference or fetch ${docUrl} if you need full CLI flags, file layouts, or code examples for "${meta.title}".`,
+    ].join('\n');
+  }
+
+  return `I am reading the official documentation for Morax (The Next-Gen PNPM Workspace & Monorepo Scaffolder CLI).\n\nDocumentation Page: "${meta.title}"\nSummary: ${meta.subtitle}\nPage URL: ${docUrl}\nWebsite: ${SITE_URL}${sections}\n\nDocumentation Content:\n${meta.rawMarkdown}\n\nPlease help me understand this and how to use it in Morax. You can reference or web-search ${docUrl} or ${SITE_URL} for additional details.`;
+};
+
 export const getDocMeta = (slug = 'introduction'): DocMetadata => {
   switch (slug) {
     case 'comparison':

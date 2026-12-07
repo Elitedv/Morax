@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, Fira_Code } from 'next/font/google';
 import './globals.css';
 import { cn } from '@/lib/utils';
-import FontChanger, { FontInitializer } from '@/Shared/FontChanger/FontChanger';
+import FontChanger, { FontInitializer } from '@/components/font-changer';
 import { Lexend } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import QueryProvider from '@/Shared/Providers/QueryProvider';

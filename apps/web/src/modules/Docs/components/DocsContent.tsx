@@ -21,39 +21,25 @@ import DeploymentContent from '../Pages/DeploymentContent';
 import TrpcContent from '../Pages/TrpcContent';
 import OrpcContent from '../Pages/OrpcContent';
 import OpenInAiDropdown from './OpenInAiDropdown';
-import { ChatGptLogo } from '@/Shared/AiLogos';
-import { getDocMeta } from '../docsMeta';
+import { buildDocPrompt, getDocMeta } from '../docsMeta';
 
 interface DocsContentProps {
   slug?: string;
 }
 
 export const DocsContent = ({ slug = 'installation' }: DocsContentProps) => {
-  const [copiedMd, setCopiedMd] = useState(false);
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
   const meta = getDocMeta(slug);
 
-  const handleCopyMd = async () => {
+  const handleCopyPrompt = async () => {
     try {
-      await navigator.clipboard.writeText(meta.rawMarkdown);
-      setCopiedMd(true);
-      setTimeout(() => setCopiedMd(false), 2000);
-    } catch (err) {
-      console.error('Failed to copy markdown:', err);
-    }
-  };
-
-  const docUrl = `https://morax.elitedev.space/docs/${slug}`;
-  const siteUrl = 'https://morax.elitedev.space/';
-
-  const handleOpenChatGpt = async () => {
-    const prompt = `I am reading the official documentation for Morax (The Next-Gen PNPM Workspace & Monorepo Scaffolder CLI).\n\nDocumentation Page: "${meta.title}"\nPage URL: ${docUrl}\nWebsite: ${siteUrl}\n\nDocumentation Content:\n${meta.rawMarkdown}\n\nPlease help me understand this and how to use it in Morax. You can reference or web-search ${docUrl} or ${siteUrl} for additional details.`;
-    try {
+      const prompt = buildDocPrompt({ slug, meta, variant: 'agent' });
       await navigator.clipboard.writeText(prompt);
-    } catch {
-      // ignore
+      setCopiedPrompt(true);
+      setTimeout(() => setCopiedPrompt(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy AI agent prompt:', err);
     }
-    const url = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const renderContent = () => {
@@ -108,13 +94,15 @@ export const DocsContent = ({ slug = 'installation' }: DocsContentProps) => {
           </h1>
 
           {/* Action buttons on top right */}
-          <div className="flex items-center gap-2 select-none">
+          <div className="flex flex-wrap items-center gap-2 select-none">
             <button
               type="button"
-              onClick={handleCopyMd}
+              onClick={handleCopyPrompt}
+              title="Copy prompt for AI agent"
+              aria-label="Copy prompt for AI agent"
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono text-zinc-300 hover:text-white bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition-colors cursor-pointer rounded-none"
             >
-              {copiedMd ? (
+              {copiedPrompt ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-400" />
                   <span className="text-emerald-400">Copied!</span>
@@ -122,25 +110,12 @@ export const DocsContent = ({ slug = 'installation' }: DocsContentProps) => {
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>Copy MD</span>
+                  <span>Copy Prompt</span>
                 </>
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={handleOpenChatGpt}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono text-zinc-300 hover:text-white bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition-colors cursor-pointer rounded-none"
-            >
-              <ChatGptLogo className="w-3.5 h-3.5 text-emerald-400" />
-              <span>ChatGPT</span>
-            </button>
-
-            <OpenInAiDropdown
-              title={meta.title}
-              markdown={meta.rawMarkdown}
-              slug={slug}
-            />
+            <OpenInAiDropdown meta={meta} slug={slug} />
           </div>
         </div>
 

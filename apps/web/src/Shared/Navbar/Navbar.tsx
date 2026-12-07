@@ -61,7 +61,7 @@ const Navbar = async ({ navItems }: NavbarProps) => {
   return (
     <NavbarWraper>
       <NavbarWraper.Header>
-        <NavbarWraper.Brand href="/">Morax</NavbarWraper.Brand>
+        <NavbarWraper.Brand href="/" />
         <div className="flex items-center gap-14">
           <NavbarWraper.Links items={navItems} />
           <NavbarWraper.Action
