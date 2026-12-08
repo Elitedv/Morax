@@ -11,7 +11,6 @@ import InstallationContent from '../Pages/InstallationContent';
 import BasicUsageContent from '../Pages/BasicUsageContent';
 import NextjsContent from '../Pages/NextjsContent';
 import ViteContent from '../Pages/ViteContent';
-import ServerContent from '../Pages/ServerContent';
 import HonoServerContent from '../Pages/HonoServerContent';
 import ExpressServerContent from '../Pages/ExpressServerContent';
 import SharedUiContent from '../Pages/SharedUiContent';
@@ -94,7 +93,7 @@ export const DocsContent = ({ slug = 'installation' }: DocsContentProps) => {
   };
 
   return (
-    <article className="flex-1 max-w-4xl py-10 px-6 sm:px-10 lg:px-14 text-zinc-300 font-sans leading-relaxed">
+    <article className="flex-1 max-w-5xl py-10 px-6 sm:px-10 lg:px-14 text-zinc-300 font-sans leading-relaxed">
       {/* Header Area matching Better Auth */}
       <div className="border-b border-zinc-900 pb-8 mb-10">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-3">

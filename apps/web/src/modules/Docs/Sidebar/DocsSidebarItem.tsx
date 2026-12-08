@@ -19,7 +19,7 @@ import {
   KeyRound,
   Bot,
   Terminal,
-  Sparkles,
+  CircleFadingArrowUp,
   Container,
   ChevronDown,
 } from 'lucide-react';
@@ -65,8 +65,8 @@ const renderIcon = (type?: string) => {
       return <Bot {...iconProps} />;
     case 'terminal':
       return <Terminal {...iconProps} />;
-    case 'sparkles':
-      return <Sparkles {...iconProps} />;
+    case 'circle-fading-arrow-up':
+      return <CircleFadingArrowUp {...iconProps} />;
     case 'container':
       return <Container {...iconProps} />;
     default:

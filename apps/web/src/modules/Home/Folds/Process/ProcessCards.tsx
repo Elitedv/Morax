@@ -179,7 +179,7 @@ const ProcessCards = () => {
         {/* Left Card: Layered Perspective Card Stack + Phase Info */}
         <div className="relative min-h-[460px] border border-dashed border-zinc-800 bg-[#0B0B0B] p-8 md:p-10 flex flex-col justify-between overflow-hidden shadow-2xl group hover:border-zinc-700/80 transition-colors duration-500 font-fira-code">
           {/* Warm orange ambient glow & subtle dot matrix */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(249,115,22,0.16),transparent_62%)] pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(249,115,22,0.16),transparent_42%)] pointer-events-none" />
           <div
             className="absolute inset-x-0 top-0 h-88 opacity-28 pointer-events-none"
             style={{
@@ -187,9 +187,9 @@ const ProcessCards = () => {
                 'radial-gradient(rgba(249,115,22,0.45) 1px, transparent 1px)',
               backgroundSize: '14px 14px',
               maskImage:
-                'linear-gradient(to bottom, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%)',
+                'linear-gradient(to bottom, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 100%)',
               WebkitMaskImage:
-                'linear-gradient(to bottom, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%)',
+                'linear-gradient(to bottom, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 100%)',
             }}
           />
 

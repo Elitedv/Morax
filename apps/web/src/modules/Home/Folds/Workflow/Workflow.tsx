@@ -20,7 +20,6 @@ import {
 interface WorkflowFeature {
   id: number;
   title: string;
-  desc: string;
   category: 'scaffolds' | 'configs';
   icon: React.ReactNode;
   badge: string;
@@ -30,7 +29,6 @@ const FEATURES: WorkflowFeature[] = [
   {
     id: 1,
     title: 'Next.js App Scaffold',
-    desc: 'App Router, Tailwind v4, shadcn UI, and @packages/ui.',
     category: 'scaffolds',
     icon: <NextjsIcon />,
     badge: 'FRONTEND',
@@ -38,7 +36,6 @@ const FEATURES: WorkflowFeature[] = [
   {
     id: 2,
     title: 'React (Vite) Starter',
-    desc: 'Vite + React, Tailwind v4, and @packages/typescript.',
     category: 'scaffolds',
     icon: <ReactIcon />,
     badge: 'FRONTEND',
@@ -46,7 +43,6 @@ const FEATURES: WorkflowFeature[] = [
   {
     id: 3,
     title: 'Express & Hono Backends',
-    desc: 'Node or Bun APIs with tsdown and Vercel/Docker.',
     category: 'scaffolds',
     icon: <ExpressIcon />,
     badge: 'BACKEND',
@@ -54,7 +50,6 @@ const FEATURES: WorkflowFeature[] = [
   {
     id: 4,
     title: 'Oxlint & Biome Linting',
-    desc: 'Fast, unified linting across every app and package.',
     category: 'configs',
     icon: <ESLintIcon />,
     badge: 'LINTER',
@@ -62,7 +57,6 @@ const FEATURES: WorkflowFeature[] = [
   {
     id: 5,
     title: 'Prettier & Biome Formatting',
-    desc: 'Workspace-wide auto-formatting and consistent style.',
     category: 'configs',
     icon: <PrettierIcon />,
     badge: 'FORMATTER',
@@ -70,7 +64,6 @@ const FEATURES: WorkflowFeature[] = [
   {
     id: 6,
     title: 'Git Hooks & AI Skills',
-    desc: 'Husky or Lefthook hooks, AGENTS.md, and skills.sh.',
     category: 'configs',
     icon: <HuskyIcon />,
     badge: 'HOOKS & AI',
@@ -462,14 +455,6 @@ const Workflow = () => {
                             {feature.badge}
                           </span>
                         </div>
-                        <p
-                          className={cn(
-                            'text-[11px] leading-relaxed mt-0.5 transition-all duration-300',
-                            isActive ? 'text-zinc-300' : 'text-zinc-500',
-                          )}
-                        >
-                          {feature.desc}
-                        </p>
                       </div>
                     </div>
                   );

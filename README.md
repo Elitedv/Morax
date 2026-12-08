@@ -1,139 +1,126 @@
 <div align="center">
+  <img src="https://res.cloudinary.com/dnvl8mqba/image/upload/v1779642846/Morax/morax_yhqyn8.webp" alt="Morax" width="64" style="border-radius: 12px;" />
+  <h1>Morax</h1>
+  <p>
+    <strong>The next-generation <code>pnpm</code> monorepo orchestrator.</strong><br />
+    Interactive CLI, MCP server, and agent skills for modern TypeScript workspaces.
+  </p>
 
-<div style="display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 12px;">
-  <img src="https://res.cloudinary.com/dnvl8mqba/image/upload/v1779642846/Morax/morax_yhqyn8.webp" alt="Morax Logo" width="70" style="border-radius: 12px;" />
-  <h1 style="border-bottom: none; margin: 0; font-size: 2.8rem; font-weight: 900; letter-spacing: 3px; line-height: 1;">MORAX</h1>
+  <p>
+    <a href="https://www.npmjs.com/package/create-morax"><img src="https://img.shields.io/npm/v/create-morax?style=flat&color=f97316&label=create-morax" alt="create-morax npm version" /></a>
+    <a href="https://www.npmjs.com/package/morax-mcp"><img src="https://img.shields.io/badge/mcp-morax--mcp-18181b?style=flat" alt="morax-mcp" /></a>
+    <a href="https://pnpm.io/"><img src="https://img.shields.io/badge/pnpm-9.15-f69220?style=flat" alt="pnpm" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-zinc?style=flat" alt="MIT License" /></a>
+  </p>
+
+  <p>
+    <a href="https://morax.elitedev.space/docs/introduction">Documentation</a> ·
+    <a href="https://morax.elitedev.space/docs/mcp">MCP Server</a> ·
+    <a href="https://morax.elitedev.space/docs/skills">Agent Skills</a> ·
+    <a href="./CONTRIBUTING.md">Contributing</a>
+  </p>
 </div>
-
-### _The Next-Generation `pnpm` Monorepo & Workspace Orchestrator_
-
-[![npm version](https://img.shields.io/npm/v/create-morax.svg?style=for-the-badge&color=8A2BE2)](https://www.npmjs.com/package/create-morax)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue.svg?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![pnpm](https://img.shields.io/badge/pnpm-orange?style=for-the-badge&logo=pnpm)](https://pnpm.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
-
-<p align="center">
-  A highly polished, interactive CLI that bootstraps custom, modern, high-performance <b>pnpm workspaces</b> in seconds.
-</p>
-
-[Quick Start](#-quick-start) • [Features](#-features-matrix) • [Workflow](#-dynamic-workspace-orchestration) • [Contributing](#-contributing)
 
 ---
 
-</div>
+## Why Morax
 
-## 🚀 Quick Start
+Instead of cloning static, outdated boilerplates, Morax orchestrates official framework CLIs (`create-next-app`, `create-vite`, `shadcn`), dynamically installs fresh dependencies with `pnpm`, wires `workspace:*` symlinks across apps and packages, and configures developer tooling in one pass.
 
-Initialize your new workspace instantly using:
-
-```bash
-npm create morax@latest
-```
-
-Or using `pnpm`:
+## Quick Start
 
 ```bash
-pnpm create morax
+bun create morax@latest
 ```
 
-Or using `bun`:
+Standalone Next.js or React (Vite) app
 
 ```bash
-bun create morax
+bunx create-morax@latest --next
+bunx create-morax@latest --react
 ```
 
----
-
-## ⚡ Dynamic Workspace Orchestration
-
-Morax acts as a smart orchestrator. Instead of copy-pasting outdated boilerplate code, it executes official framework CLIs and programmatically connects them under the hood:
+## Architecture
 
 ```mermaid
-graph TD
-    A[npm create morax@latest] --> B[Interactive Configuration Prompt]
-    B -->|Setup Root| C[Create pnpm-workspace.yaml & turbo.json]
+flowchart TD
+    Entry["create-morax / morax-mcp"] --> Resolve["Interactive Prompts or Non-Interactive Flags"]
+    Resolve --> Root["Bootstrap pnpm-workspace.yaml & Root Tooling"]
 
-    C --> D[Scaffold Applications]
-    D --> D1[Next.js App: npx create-next-app]
-    D --> D2[Express API: TypeScript Backend]
+    subgraph Parallel ["Parallel Dynamic Orchestration"]
+        direction LR
+        Apps["Apps · Next.js / React + Vite · Hono / Express"]
+        Pkgs["Packages · @packages/ui · db · auth · typescript"]
+    end
 
-    C --> E[Scaffold Shared Libraries]
-    E --> E1[packages/ui: shadcn init]
-    E --> E2[packages/db: prisma/drizzle init]
-    E --> E3[packages/configs: tsconfig & eslint]
+    Root --> Apps
+    Root --> Pkgs
+    Apps --> Wire["Wire workspace:* Symlinks & Scoped .env"]
+    Pkgs --> Wire
+    Wire --> Ready["Docker / Vercel · Lefthook / Husky · pnpm install"]
 
-    D1 & D2 & E1 & E2 & E3 --> F[Link Workspace Packages]
-    F --> G[Inject workspace:* references into Package Manifests]
-    G --> H[Run pnpm install at Workspace Root]
-    H --> I[Ready to Code!]
-
-    style A fill:#8A2BE2,stroke:#fff,stroke-width:2px,color:#fff
-    style B fill:#1f1f1f,stroke:#8A2BE2,stroke-width:1px,color:#fff
-    style C fill:#1f1f1f,stroke:#8A2BE2,stroke-width:1px,color:#fff
-    style D fill:#007acc,stroke:#fff,stroke-width:1px,color:#fff
-    style E fill:#e25c00,stroke:#fff,stroke-width:1px,color:#fff
-    style F fill:#2ea44f,stroke:#fff,stroke-width:2px,color:#fff
-    style I fill:#2ea44f,stroke:#fff,stroke-width:2px,color:#fff
+    style Entry fill:#f97316,stroke:#fb923c,stroke-width:2px,color:#09090b
+    style Resolve fill:#18181b,stroke:#f97316,stroke-width:1.5px,color:#fafafa
+    style Root fill:#18181b,stroke:#3f3f46,stroke-width:1.5px,color:#fafafa
+    style Parallel fill:#09090b,stroke:#27272a,stroke-dasharray: 4 4,color:#a1a1aa
+    style Apps fill:#18181b,stroke:#f97316,stroke-width:1.2px,color:#fafafa
+    style Pkgs fill:#18181b,stroke:#f97316,stroke-width:1.2px,color:#fafafa
+    style Wire fill:#ea580c,stroke:#fb923c,stroke-width:1.5px,color:#ffffff
+    style Ready fill:#18181b,stroke:#16a34a,stroke-width:1.8px,color:#fafafa
 ```
 
----
+## Supported Stack
 
-### Interactive Prompts
+| Layer                         | Options                                                                                     |
+| :---------------------------- | :------------------------------------------------------------------------------------------ |
+| **Web (`apps/web`)**          | Next.js (App Router, Tailwind v4, shadcn/ui) or React (Vite + TypeScript)                   |
+| **API (`apps/server`)**       | Hono or Express targeting Node.js or Bun, with Docker or Vercel configs                     |
+| **Shared UI (`packages/ui`)** | Cross-app `@packages/ui` component library pre-linked via `workspace:*`                     |
+| **Database (`packages/db`)**  | Drizzle ORM with PostgreSQL (Docker or Neon serverless/pool) or SQLite, plus optional Redis |
+| **Auth (`packages/auth`)**    | Better Auth wired directly into your database and server                                    |
+| **Quality & DevOps**          | Biome, Oxlint, Prettier, Lefthook or Husky git hooks, Docker Compose, and `AGENTS.md`       |
 
-Morax guides you step-by-step to customize your developer experience:
+## MCP Server & Agent Skills
 
-```ansi
-? What is the name of your workspace? › my-morax-monorepo
-? Which applications would you like to scaffold? ›
- 🎯 [x] Next.js Web App
- 🔌 [x] Express.js API
-? Which packages would you like to configure? ›
- 🎨 [x] Shared UI Library (Tailwind + Shadcn)
- 🗃️ [x] Shared Database Client (Prisma + PostgreSQL)
- ⚙️ [x] Shared Linting & TypeScript Configurations
+Use Morax natively inside Cursor, Antigravity, Claude Desktop, or other AI coding agents.
+
+### Model Context Protocol (`morax-mcp`)
+
+```json
+{
+  "mcpServers": {
+    "morax": {
+      "command": "npx",
+      "args": ["-y", "morax-mcp"]
+    }
+  }
+}
 ```
 
-### Launch Development Server
+Exposes `list_morax_options`, `resolve_morax_flags`, and `scaffold_monorepo` over `stdio`. See [apps/mcp/README.md](./apps/mcp/README.md) or the [MCP Docs](https://morax.elitedev.space/docs/mcp) for setup details.
 
-Once setup is complete, navigate into your directory and launch the unified development server:
+### Agent Skills (`skills.sh`)
 
 ```bash
-cd my-morax-monorepo
-pnpm dev
+# Autonomous monorepo scaffolding skill
+npx skills add Elitedv/morax --skill morax
+
+# Post-scaffold monorepo upgrade workflows
+npx skills add Elitedv/morax --skill monorepo-essential-upgrades
 ```
 
----
+## Repository Packages
 
-## ✨ Features Matrix
+| Package        | Location                 | Description                                                                                |
+| :------------- | :----------------------- | :----------------------------------------------------------------------------------------- |
+| `create-morax` | [`apps/cli`](./apps/cli) | Core CLI scaffolder and non-interactive flag orchestrator                                  |
+| `morax-mcp`    | [`apps/mcp`](./apps/mcp) | MCP stdio server for agent-driven monorepo creation                                        |
+| `web`          | [`apps/web`](./apps/web) | Documentation site and landing page ([morax.elitedev.space](https://morax.elitedev.space)) |
 
-### 🛠️ Workspace & Orchestration
+## Contributing
 
-- **create pnpm workspace monorepo with ease**
-- **Zero-Config Workspaces:** Complete setup of `pnpm-workspace.yaml` and unified root lockfiles.
-- **Turborepo Pipeline:** Lightning-fast, cached builds and concurrent tasks (`dev`, `build`, `lint`).
-- **Automated Symlinking:** Direct injection of `"@workspace/ui": "workspace:*"` cross-package references.
-- **Always Up-to-Date:** Pulls from the latest official framework generators dynamically.
+Contributions are welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, coding conventions, and pull request guidelines.
 
----
+## License
 
-## 🤝 Contributing
-
-We welcome contributions to make Morax even better!
-
-1. **Fork** the repository
-2. **Create** your feature branch (`git checkout -b feature/AmazingFeature`)
-3. **Commit** your changes (`git commit -m 'Add some AmazingFeature'`)
-4. **Push** to the branch (`git push origin feature/AmazingFeature`)
-5. **Open** a Pull Request
-
----
-
-## 📝 License
-
-Distributed under the MIT License. See [LICENSE](file:///c:/Users/runak/Coding/Development/Morax/LICENSE) for details.
-
----
-
-<div align="center">
-  <sub>Made with 💜 by <a href="https://github.com/AshutoshDM1">AshutoshDM1</a> & <a href="https://github.com/elitedv">EliteDV Team</a></sub>
-</div>
+MIT — see [LICENSE](./LICENSE).

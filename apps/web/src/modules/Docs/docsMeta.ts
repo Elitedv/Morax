@@ -72,9 +72,9 @@ export const getDocMeta = (slug = 'introduction'): DocMetadata => {
       return {
         title: 'Comparison',
         subtitle:
-          'Why Morax vs. Traditional Boilerplates, Turborepo, & Manual Setups.',
+          'How Morax compares with Better-T-Stack, Create Turbo Stack, Create Turbo, and Nx.',
         toc: COMPARISON_TOC,
-        rawMarkdown: `# Comparison\n\nHow Morax compares to static boilerplates, Turborepo, and standalone CLIs.`,
+        rawMarkdown: `# Comparison\n\nHow Morax compares with Better-T-Stack, Create Turbo Stack, Create Turbo, Nx, Shadcn CLI, and manual pnpm workspace setups.`,
       };
     case 'skills':
       return {

@@ -20,12 +20,12 @@ const SectionHeading = ({
         </div>
 
         {/* Heading */}
-        <h2 className="text-2xl md:text-3xl lg:text-3xl tracking-tight text-center max-w-4xl leading-tight">
+        <h2 className="text-2xl md:text-3xl lg:text-3xl text-center max-w-4xl leading-tight">
           {title}
         </h2>
 
         {/* Monospace Sub-heading */}
-        <p className="font-mono text-xs md:text-lg text-zinc-500 mt-4 max-w-2xl mx-auto text-center select-none">
+        <p className="text-xs md:text-lg text-zinc-500 mt-4 max-w-2xl mx-auto text-center select-none">
           {description}
         </p>
       </div>

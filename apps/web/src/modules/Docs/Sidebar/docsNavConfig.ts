@@ -16,7 +16,7 @@ export interface DocsNavItem {
     | 'key'
     | 'bot'
     | 'terminal'
-    | 'sparkles'
+    | 'circle-fading-arrow-up'
     | 'container';
   badge?: string;
   children?: DocsNavItem[];
@@ -59,7 +59,7 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
         id: 'upgrade-skill',
         title: 'Essential Upgrades',
         href: '/docs/upgrade-skill',
-        icon: 'sparkles',
+        icon: 'circle-fading-arrow-up',
         badge: 'NEW',
       },
       {
