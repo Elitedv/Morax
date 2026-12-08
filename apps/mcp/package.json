@@ -33,6 +33,7 @@
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsup",
+    "test": "tsx --test src/**/*.test.ts",
     "start": "node dist/index.js"
   },
   "dependencies": {

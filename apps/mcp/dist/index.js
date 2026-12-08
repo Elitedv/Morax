@@ -2,8 +2,8 @@
 
 // src/index.ts
 import { execFile } from "child_process";
-import fs from "fs";
-import path from "path";
+import fs2 from "fs";
+import path2 from "path";
 import { fileURLToPath } from "url";
 import { promisify } from "util";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -345,6 +345,136 @@ function resolveFlagGuardrails(raw) {
   };
 }
 
+// src/launcher.ts
+import fs from "fs";
+import path from "path";
+function isNodeExecutable(execPath, pathImpl) {
+  return /^node(js|\d+)?(\.exe)?$/i.test(pathImpl.basename(execPath));
+}
+function quoteCmdArg(arg) {
+  return `"${arg.replace(/"/g, '\\"')}"`;
+}
+function buildCmdCommand(bin, args) {
+  const inner = [quoteCmdArg(bin), ...args.map(quoteCmdArg)].join(" ");
+  return `"${inner}"`;
+}
+function findNpxCliScript(execPath, env, pathImpl, existsSync, realpathSync) {
+  const candidates = [];
+  if (env.npm_execpath) {
+    candidates.push(
+      pathImpl.join(pathImpl.dirname(env.npm_execpath), "npx-cli.js")
+    );
+  }
+  const execDirs = /* @__PURE__ */ new Set([pathImpl.dirname(execPath)]);
+  try {
+    execDirs.add(pathImpl.dirname(realpathSync(execPath)));
+  } catch {
+  }
+  for (const dir of execDirs) {
+    candidates.push(
+      pathImpl.join(dir, "node_modules", "npm", "bin", "npx-cli.js"),
+      pathImpl.resolve(
+        dir,
+        "..",
+        "lib",
+        "node_modules",
+        "npm",
+        "bin",
+        "npx-cli.js"
+      ),
+      pathImpl.resolve(dir, "..", "node_modules", "npm", "bin", "npx-cli.js")
+    );
+  }
+  return candidates.find((candidate) => existsSync(candidate));
+}
+function findNpxOnWindowsPath(env, existsSync) {
+  const rawPath = env.PATH ?? env.Path ?? "";
+  const dirs = rawPath.split(";").map((entry) => entry.trim().replace(/^"|"$/g, "")).filter(Boolean);
+  for (const dir of dirs) {
+    const exeCandidate = path.win32.join(dir, "npx.exe");
+    if (existsSync(exeCandidate)) {
+      return { kind: "exe", targetPath: exeCandidate };
+    }
+    for (const ext of [".cmd", ".bat"]) {
+      const cmdCandidate = path.win32.join(dir, `npx${ext}`);
+      if (existsSync(cmdCandidate)) {
+        return { kind: "cmd", targetPath: cmdCandidate };
+      }
+    }
+  }
+  return void 0;
+}
+function resolveCliInvocation({
+  localCliBin,
+  cliArgs,
+  platform = process.platform,
+  execPath = process.execPath,
+  env = process.env,
+  existsSync = fs.existsSync,
+  realpathSync = fs.realpathSync
+}) {
+  const pathImpl = platform === "win32" ? path.win32 : path.posix;
+  if (localCliBin && existsSync(localCliBin)) {
+    return {
+      command: execPath,
+      args: [localCliBin, ...cliArgs]
+    };
+  }
+  const npxArgs = ["-y", "create-morax@latest", ...cliArgs];
+  if (platform !== "win32") {
+    return {
+      command: "npx",
+      args: npxArgs
+    };
+  }
+  if (isNodeExecutable(execPath, pathImpl)) {
+    const npxCli = findNpxCliScript(
+      execPath,
+      env,
+      pathImpl,
+      existsSync,
+      realpathSync
+    );
+    if (npxCli) {
+      return {
+        command: execPath,
+        args: [npxCli, ...npxArgs]
+      };
+    }
+  }
+  const pathMatch = findNpxOnWindowsPath(env, existsSync);
+  if (pathMatch?.kind === "exe") {
+    return {
+      command: pathMatch.targetPath,
+      args: npxArgs
+    };
+  }
+  if (pathMatch?.kind === "cmd") {
+    const cmdDir = path.win32.dirname(pathMatch.targetPath);
+    const siblingNode = path.win32.join(cmdDir, "node.exe");
+    const siblingNpxCli = path.win32.join(
+      cmdDir,
+      "node_modules",
+      "npm",
+      "bin",
+      "npx-cli.js"
+    );
+    if (existsSync(siblingNode) && existsSync(siblingNpxCli)) {
+      return {
+        command: siblingNode,
+        args: [siblingNpxCli, ...npxArgs]
+      };
+    }
+  }
+  const comspec = env.ComSpec || env.COMSPEC || "cmd.exe";
+  const target = pathMatch?.targetPath ?? "npx.cmd";
+  return {
+    command: comspec,
+    args: ["/d", "/s", "/c", buildCmdCommand(target, npxArgs)],
+    windowsVerbatimArguments: true
+  };
+}
+
 // src/index.ts
 var execFileAsync = promisify(execFile);
 var scaffoldOptionsSchema = z.object({
@@ -522,24 +652,42 @@ server.tool(
     ...scaffoldOptionsSchema.shape
   },
   async ({ cwd, ...input }) => {
+    const targetCwd = path2.resolve(cwd);
+    if (!fs2.existsSync(targetCwd) || !fs2.statSync(targetCwd).isDirectory()) {
+      throw new Error(
+        `Target cwd does not exist or is not a directory: ${targetCwd}`
+      );
+    }
     const resolved = resolveFlagGuardrails(toRawFlags(input));
     const args = buildCliArgs(resolved.config);
-    const here = path.dirname(fileURLToPath(import.meta.url));
-    const localCliBin = path.resolve(here, "../../cli/dist/index.js");
-    const useLocalCli = fs.existsSync(localCliBin);
-    const cmd = useLocalCli ? process.execPath : "npx";
-    const cmdArgs = useLocalCli ? [localCliBin, ...args] : ["create-morax@latest", ...args];
-    const { stdout, stderr } = await execFileAsync(cmd, cmdArgs, {
-      cwd,
-      maxBuffer: 10 * 1024 * 1024
+    const here = path2.dirname(fileURLToPath(import.meta.url));
+    const localCliBin = path2.resolve(here, "../../cli/dist/index.js");
+    const invocation = resolveCliInvocation({
+      localCliBin,
+      cliArgs: args
     });
+    let stdout = "";
+    let stderr = "";
+    try {
+      const result = await execFileAsync(invocation.command, invocation.args, {
+        cwd: targetCwd,
+        maxBuffer: 10 * 1024 * 1024,
+        windowsVerbatimArguments: invocation.windowsVerbatimArguments
+      });
+      stdout = result.stdout;
+      stderr = result.stderr;
+    } catch (error) {
+      const err = error;
+      const details = [err.message, err.stderr?.trim(), err.stdout?.trim()].filter(Boolean).join("\n");
+      throw new Error(details || "create-morax execution failed");
+    }
     return {
       content: [
         {
           type: "text",
           text: JSON.stringify(
             {
-              projectPath: path.join(cwd, resolved.config.name),
+              projectPath: path2.join(targetCwd, resolved.config.name),
               resolvedConfig: resolved.config,
               adjustments: resolved.adjustments,
               warnings: resolved.warnings,

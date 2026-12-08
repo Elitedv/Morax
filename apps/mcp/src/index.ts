@@ -12,6 +12,7 @@ import {
   type RawCliFlags,
   type ResolvedMonorepoConfig,
 } from '../../cli/src/core/flags.js';
+import { resolveCliInvocation } from './launcher.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -227,22 +228,44 @@ server.tool(
     ...scaffoldOptionsSchema.shape,
   },
   async ({ cwd, ...input }) => {
+    const targetCwd = path.resolve(cwd);
+    if (!fs.existsSync(targetCwd) || !fs.statSync(targetCwd).isDirectory()) {
+      throw new Error(
+        `Target cwd does not exist or is not a directory: ${targetCwd}`,
+      );
+    }
+
     const resolved = resolveFlagGuardrails(toRawFlags(input));
     const args = buildCliArgs(resolved.config);
 
     const here = path.dirname(fileURLToPath(import.meta.url));
     const localCliBin = path.resolve(here, '../../cli/dist/index.js');
-    const useLocalCli = fs.existsSync(localCliBin);
-
-    const cmd = useLocalCli ? process.execPath : 'npx';
-    const cmdArgs = useLocalCli
-      ? [localCliBin, ...args]
-      : ['create-morax@latest', ...args];
-
-    const { stdout, stderr } = await execFileAsync(cmd, cmdArgs, {
-      cwd,
-      maxBuffer: 10 * 1024 * 1024,
+    const invocation = resolveCliInvocation({
+      localCliBin,
+      cliArgs: args,
     });
+
+    let stdout = '';
+    let stderr = '';
+    try {
+      const result = await execFileAsync(invocation.command, invocation.args, {
+        cwd: targetCwd,
+        maxBuffer: 10 * 1024 * 1024,
+        windowsVerbatimArguments: invocation.windowsVerbatimArguments,
+      });
+      stdout = result.stdout;
+      stderr = result.stderr;
+    } catch (error: unknown) {
+      const err = error as {
+        message?: string;
+        stdout?: string;
+        stderr?: string;
+      };
+      const details = [err.message, err.stderr?.trim(), err.stdout?.trim()]
+        .filter(Boolean)
+        .join('\n');
+      throw new Error(details || 'create-morax execution failed');
+    }
 
     return {
       content: [
@@ -250,7 +273,7 @@ server.tool(
           type: 'text',
           text: JSON.stringify(
             {
-              projectPath: path.join(cwd, resolved.config.name),
+              projectPath: path.join(targetCwd, resolved.config.name),
               resolvedConfig: resolved.config,
               adjustments: resolved.adjustments,
               warnings: resolved.warnings,
