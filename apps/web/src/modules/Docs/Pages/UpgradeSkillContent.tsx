@@ -134,6 +134,26 @@ export const UpgradeSkillContent = () => {
               <code className="text-zinc-200">docs/</code>.
             </p>
           </div>
+
+          <div className="bg-[#080808] border border-dashed border-zinc-800 p-5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <code className="font-mono text-xs text-orange-400">
+                03 · add-turborepo
+              </code>
+              <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-wider">
+                Build &amp; Caching
+              </span>
+            </div>
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              Installs <code className="text-zinc-200">turbo</code> as a root
+              devDependency, creates{' '}
+              <code className="text-zinc-200">turbo.json</code> with task
+              dependencies and build caching, converts root PNPM workspace
+              scripts to <code className="text-zinc-200">turbo run</code>,
+              updates <code className="text-zinc-200">.gitignore</code>, and
+              verifies local cache hits.
+            </p>
+          </div>
         </div>
       </section>
 

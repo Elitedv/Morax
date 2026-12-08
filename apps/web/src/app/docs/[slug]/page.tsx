@@ -7,6 +7,7 @@ const VALID_SLUGS = [
   'comparison',
   'skills',
   'upgrade-skill',
+  'mcp',
   'installation',
   'basic-usage',
   'nextjs',

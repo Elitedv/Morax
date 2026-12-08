@@ -47,13 +47,20 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
         title: 'Skill',
         href: '/docs/skills',
         icon: 'bot',
-        badge: 'SOON',
+        badge: 'NEW',
       },
       {
         id: 'upgrade-skill',
         title: 'Upgrade Skill',
         href: '/docs/upgrade-skill',
         icon: 'sliders',
+        badge: 'NEW',
+      },
+      {
+        id: 'mcp',
+        title: 'MCP',
+        href: '/docs/mcp',
+        icon: 'terminal',
         badge: 'NEW',
       },
       {

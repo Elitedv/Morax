@@ -1,6 +1,6 @@
 ---
 name: monorepo-essential-upgrades
-description: Modular multi-task skill for Morax monorepo upgrades and setup tasks (UI package imports, inlining db/auth into apps/server, app configs, and recurring small refactors). Always asks the user which sub-skills to execute before making changes.
+description: Modular multi-task skill for Morax monorepo upgrades and setup tasks (UI package imports, inlining db/auth into apps/server, adding Turborepo caching and task orchestration, app configs, and recurring small refactors). Always asks the user which sub-skills to execute before making changes.
 ---
 
 # Monorepo Essential Upgrades
@@ -26,6 +26,7 @@ This is a **multi-reference skill** containing modular sub-skills for common Mor
 | --- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | 1   | `ui-package-imports`       | Configure `apps/web` (React Vite or Next.js) to import `@packages/ui` components via `@/components/ui/*`, wire `@/hooks/*` and `@/lib/*` fallbacks for `packages/ui` cross-imports, remove deprecated `baseUrl` (`TS5102`), and verify `build` + `lint`. | [ui-package-imports.md](references/ui-package-imports.md)             |
 | 2   | `inline-db-auth-to-server` | Move `@packages/db` and/or `@packages/auth` into `apps/server/`, merge `.env*` files and `package.json` deps/scripts, remove the standalone package(s), and update `AGENTS.md`, `README.md`, and `docs/`.                                                | [inline-db-auth-to-server.md](references/inline-db-auth-to-server.md) |
+| 3   | `add-turborepo`            | Install `turbo` at the workspace root, configure `turbo.json` with task dependencies and build caching, convert root PNPM scripts to `turbo run`, update `.gitignore` and docs, and verify cache hits.                                                   | [add-turborepo.md](references/add-turborepo.md)                       |
 
 ---
 

@@ -6,6 +6,7 @@ import IntroductionContent from '../Pages/IntroductionContent';
 import ComparisonContent from '../Pages/ComparisonContent';
 import SkillsContent from '../Pages/SkillsContent';
 import UpgradeSkillContent from '../Pages/UpgradeSkillContent';
+import McpContent from '../Pages/McpContent';
 import InstallationContent from '../Pages/InstallationContent';
 import BasicUsageContent from '../Pages/BasicUsageContent';
 import NextjsContent from '../Pages/NextjsContent';
@@ -52,6 +53,8 @@ export const DocsContent = ({ slug = 'installation' }: DocsContentProps) => {
         return <SkillsContent />;
       case 'upgrade-skill':
         return <UpgradeSkillContent />;
+      case 'mcp':
+        return <McpContent />;
       case 'installation':
         return <InstallationContent />;
       case 'basic-usage':

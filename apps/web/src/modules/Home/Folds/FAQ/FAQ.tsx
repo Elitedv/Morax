@@ -69,7 +69,7 @@ const FAQ = () => {
           description="Answers to common questions about Morax v2.1.0 workspaces"
         />
 
-        <div className="max-w-4xl mx-auto flex flex-col gap-3">
+        <div className="max-w-4xl mx-auto flex flex-col ">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openId === item.id;
             return (
@@ -80,7 +80,8 @@ const FAQ = () => {
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ duration: 0.3, delay: idx * 0.04 }}
                 className={cn(
-                  'bg-zinc-950 border border-dashed border-[#0B0B0B] transition-colors duration-300 rounded-none',
+                  'bg-zinc-950 border-b border-x border-dashed border-[#0B0B0B] transition-colors duration-300 rounded-none',
+                  idx === FAQ_ITEMS.length - 1 && 'border-t',
                   isOpen
                     ? 'border-orange-500/60 bg-[#0d0d0d]'
                     : 'border-zinc-700 hover:border-zinc-600',

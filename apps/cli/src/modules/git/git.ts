@@ -59,10 +59,18 @@ export async function gitInit(projectPath: string) {
   );
 }
 
-export async function runGitSetup(projectPath: string): Promise<boolean> {
-  const gitPrompt = await promptGit();
-
-  handleCancel(gitPrompt);
+export async function runGitSetup(
+  projectPath: string,
+  nonInteractiveGit?: boolean,
+): Promise<boolean> {
+  let gitPrompt: boolean;
+  if (nonInteractiveGit !== undefined) {
+    gitPrompt = nonInteractiveGit;
+  } else {
+    const answer = await promptGit();
+    handleCancel(answer);
+    gitPrompt = Boolean(answer);
+  }
 
   let gitInitialized = false;
   if (gitPrompt) {

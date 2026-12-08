@@ -49,10 +49,20 @@ import { addWeb } from '../modules/apps/web/index.js';
 import { promptUiPackage, runUiSetup } from '../modules/packages/ui/index.js';
 import { setupAuth, promptAuth } from '../modules/packages/auth/index.js';
 import { setupDocker } from '../modules/docker/index.js';
-import type { GitHookType, ServerRuntime } from '../types/index.js';
+import { installSkills } from '../modules/skills/index.js';
+import type { FlagResolutionResult } from './flags.js';
+import type {
+  DbSelection,
+  GitHookType,
+  ServerRuntime,
+} from '../types/index.js';
 
 export async function runWorkspaceScaffolder(
-  options: { react?: boolean; next?: boolean } = {},
+  options: {
+    react?: boolean;
+    next?: boolean;
+    flags?: FlagResolutionResult;
+  } = {},
 ) {
   // 1. Greet and display premium logo
   startCli();
@@ -60,10 +70,28 @@ export async function runWorkspaceScaffolder(
   // 2. Preflight checks (Enforce Node.js v22+ and check tools)
   await runPreflightChecks();
 
+  const flagResult = options.flags;
+  const isNonInteractive = Boolean(flagResult?.isNonInteractive);
+  const cfg = flagResult?.config;
+
+  if (isNonInteractive && flagResult) {
+    for (const msg of flagResult.adjustments) {
+      console.log(pc.cyan(`ℹ [guardrail] ${msg}`));
+    }
+    for (const warn of flagResult.warnings) {
+      console.log(pc.yellow(`⚠ [guardrail] ${warn}`));
+    }
+    if (flagResult.adjustments.length > 0 || flagResult.warnings.length > 0) {
+      console.log('');
+    }
+  }
+
   const isMonorepo = !options.react && !options.next;
 
-  // 3. Prompt for Name (Optional, defaults to morax-workspace or my-app)
-  const name = await promptWorkspaceName(isMonorepo);
+  // 3. Prompt for Name (or use CLI flag / positional name)
+  const name = isNonInteractive
+    ? cfg!.name
+    : (flagResult?.raw.name ?? (await promptWorkspaceName(isMonorepo)));
   const projectPath = path.join(process.cwd(), name);
 
   // 4. Verify target directory is clean and available
@@ -85,11 +113,14 @@ export async function runWorkspaceScaffolder(
   // =========================================================================
   // STEP 1: Git Repository & Git Hooks (Ask -> Setup)
   // =========================================================================
-  const gitInitialized = await runGitSetup(projectPath);
+  const gitInitialized = await runGitSetup(
+    projectPath,
+    isNonInteractive ? cfg!.git : undefined,
+  );
 
   let gitHook: GitHookType = 'none';
   if (gitInitialized) {
-    gitHook = await askGitHooks();
+    gitHook = isNonInteractive ? cfg!.hooks : await askGitHooks();
     if (gitHook === 'husky') {
       await runHuskySetup(projectPath, gitInitialized);
     } else if (gitHook === 'lefthook') {
@@ -100,14 +131,25 @@ export async function runWorkspaceScaffolder(
   // =========================================================================
   // STEP 2: Frontend Web Application (Ask -> Setup)
   // =========================================================================
-  const webFramework = await addWeb(projectPath);
+  const webFramework = await addWeb(
+    projectPath,
+    isNonInteractive
+      ? {
+          framework: cfg!.web,
+          tailwind: cfg!.tailwind,
+          shadcn: cfg!.shadcn,
+          shadcnPreset: cfg!.shadcnPreset,
+        }
+      : undefined,
+  );
 
   // =========================================================================
   // STEP 3: Code Quality & Modular TypeScript (Ask -> Setup)
   // =========================================================================
-  // Dynamically recommend Oxlint for React + Vite, Biome for Next.js
-  const linter = await askLinter(webFramework);
-  const formatter = await askFormatter(linter);
+  const linter = isNonInteractive ? cfg!.linter : await askLinter(webFramework);
+  const formatter = isNonInteractive
+    ? cfg!.formatter
+    : await askFormatter(linter);
 
   // Execute Biome setup if Biome was chosen for either linting or formatting
   if (linter === 'biome' || formatter === 'biome') {
@@ -135,7 +177,7 @@ export async function runWorkspaceScaffolder(
   // =========================================================================
   let hasSharedUi = false;
   if (webFramework !== 'skip') {
-    hasSharedUi = await promptUiPackage();
+    hasSharedUi = isNonInteractive ? cfg!.ui : await promptUiPackage();
     if (hasSharedUi) {
       await runUiSetup(projectPath, linter, formatter);
     }
@@ -144,22 +186,33 @@ export async function runWorkspaceScaffolder(
   // =========================================================================
   // STEP 4: Backend Server (Ask Framework, Runtime & Deployment)
   // =========================================================================
-  const serverFramework = await promptServerFramework();
+  const serverFramework = isNonInteractive
+    ? cfg!.server
+    : await promptServerFramework();
   let serverRuntime: ServerRuntime = 'node';
   let deployTarget = 'none';
   if (serverFramework !== 'none') {
-    serverRuntime = await askServerRuntime();
+    serverRuntime = isNonInteractive ? cfg!.runtime : await askServerRuntime();
     if (serverRuntime === 'bun') {
       await checkBunAvailable();
     }
-    deployTarget = await promptServerDeployment(serverFramework);
+    deployTarget = isNonInteractive
+      ? cfg!.deploy
+      : await promptServerDeployment(serverFramework);
   }
 
   // =========================================================================
   // STEP 5: Database & Docker Layer (Ask -> Setup)
   // =========================================================================
-  const dbConfig = await promptDatabase();
-  const setupRedis = await askRedis();
+  const dbConfig: DbSelection = isNonInteractive
+    ? {
+        orm: cfg!.db,
+        dialect: cfg!.dbDialect,
+        postgresProvider: cfg!.pgProvider,
+        neonMode: cfg!.neonMode,
+      }
+    : await promptDatabase();
+  const setupRedis = isNonInteractive ? cfg!.redis : await askRedis();
 
   if (dbConfig.orm !== 'none') {
     await runDatabaseSetup(projectPath, dbConfig, linter);
@@ -204,7 +257,7 @@ export async function runWorkspaceScaffolder(
   // =========================================================================
   let shouldSetupAuth = false;
   if (dbConfig.orm === 'drizzle') {
-    shouldSetupAuth = await promptAuth();
+    shouldSetupAuth = isNonInteractive ? cfg!.auth : await promptAuth();
   }
 
   // Write per-app and per-package .env, .env.example, and .env.production files
@@ -234,27 +287,38 @@ export async function runWorkspaceScaffolder(
   // =========================================================================
   // STEP 7: Documentation, AI Agent Guidelines & License (Optional)
   // =========================================================================
-  const extras = await promptAndSetupExtras(projectPath, {
-    projectName: name,
-    hasServer: serverFramework !== 'none',
-    serverFramework: serverFramework !== 'none' ? serverFramework : undefined,
-    serverRuntime: serverFramework !== 'none' ? serverRuntime : undefined,
-    hasDb: dbConfig.orm !== 'none',
-    orm: dbConfig.orm === 'drizzle' ? 'drizzle' : undefined,
-    dbDialect: dbConfig.dialect,
-    postgresProvider: dbConfig.postgresProvider,
-    hasDocker: isPostgresDocker || setupRedis,
-    dockerServices: {
-      postgres: isPostgresDocker,
-      redis: setupRedis,
+  const extras = await promptAndSetupExtras(
+    projectPath,
+    {
+      projectName: name,
+      hasServer: serverFramework !== 'none',
+      serverFramework: serverFramework !== 'none' ? serverFramework : undefined,
+      serverRuntime: serverFramework !== 'none' ? serverRuntime : undefined,
+      hasDb: dbConfig.orm !== 'none',
+      orm: dbConfig.orm === 'drizzle' ? 'drizzle' : undefined,
+      dbDialect: dbConfig.dialect,
+      postgresProvider: dbConfig.postgresProvider,
+      hasDocker: isPostgresDocker || setupRedis,
+      dockerServices: {
+        postgres: isPostgresDocker,
+        redis: setupRedis,
+      },
+      hasRedis: setupRedis,
+      webFramework,
+      linter,
+      formatter,
+      hasAuth: shouldSetupAuth,
+      hasSharedUi,
     },
-    hasRedis: setupRedis,
-    webFramework,
-    linter,
-    formatter,
-    hasAuth: shouldSetupAuth,
-    hasSharedUi,
-  });
+    isNonInteractive
+      ? {
+          agents: cfg!.agents,
+          docs: cfg!.docs,
+          dockerScripts: cfg!.dockerScripts,
+          license: cfg!.license,
+        }
+      : undefined,
+  );
 
   await setupReadme(projectPath, name, {
     hasDb: dbConfig.orm !== 'none',
@@ -271,24 +335,34 @@ export async function runWorkspaceScaffolder(
   // =========================================================================
   // STEP 8: AI Agent Skills (skills.sh) (Optional)
   // =========================================================================
-  await promptAndInstallSkills(projectPath);
+  if (isNonInteractive) {
+    if (cfg!.skills) {
+      await installSkills(projectPath);
+    }
+  } else {
+    await promptAndInstallSkills(projectPath);
+  }
 
   // Sweep any stray bun lockfiles across the workspace before pnpm install
   await removeBunLockfiles(projectPath);
 
   // Final pnpm install to resolve all workspace packages, symlinks & dependencies
-  const s = spinner();
-  s.start('Running final workspace package installation...');
-  try {
-    await runCommand('pnpm install', { cwd: projectPath, silent: true });
-    s.stop(
-      pc.green(
-        '✔ Success: Workspace dependencies and symlinks configured successfully',
-      ),
-    );
-  } catch (error: any) {
-    s.stop(pc.red('✖ Warning: Final workspace installation failed'));
-    console.error(pc.red(`\nError details: ${error.message || error}`));
+  if (!isNonInteractive || cfg!.install) {
+    const s = spinner();
+    s.start('Running final workspace package installation...');
+    try {
+      await runCommand('pnpm install', { cwd: projectPath, silent: true });
+      s.stop(
+        pc.green(
+          '✔ Success: Workspace dependencies and symlinks configured successfully',
+        ),
+      );
+    } catch (error: any) {
+      s.stop(pc.red('✖ Warning: Final workspace installation failed'));
+      console.error(pc.red(`\nError details: ${error.message || error}`));
+    }
+  } else {
+    console.log(pc.dim('ℹ Skipping final pnpm install (--no-install)'));
   }
 
   // Create initial Git commit if Git was initialized
