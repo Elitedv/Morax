@@ -186,9 +186,7 @@ function resolveFlagGuardrails(raw) {
       );
     } else if (raw.git === void 0) {
       git = true;
-      adjustments.push(
-        `Enabled --git automatically for --hooks=${raw.hooks}.`
-      );
+      adjustments.push(`Enabled --git automatically for --hooks=${raw.hooks}.`);
     }
   } else if (raw.git === false && raw.hooks === void 0) {
     git = false;
@@ -368,7 +366,9 @@ var scaffoldOptionsSchema = z.object({
   pgProvider: z.enum(["docker", "neon"]).optional(),
   neonMode: z.enum(["serverless", "pool"]).optional(),
   redis: z.boolean().optional(),
-  auth: z.boolean().optional().describe("Setup @packages/auth Better Auth (auto-enables drizzle + postgresql)"),
+  auth: z.boolean().optional().describe(
+    "Setup @packages/auth Better Auth (auto-enables drizzle + postgresql)"
+  ),
   agents: z.boolean().optional().describe("Generate root AGENTS.md"),
   docs: z.boolean().optional().describe("Generate workspace docs/"),
   dockerScripts: z.boolean().optional(),
@@ -516,7 +516,9 @@ server.tool(
   "scaffold_monorepo",
   "Executes create-morax non-interactively in the given target directory with automatic flag guardrails.",
   {
-    cwd: z.string().min(1).describe("Parent directory where the new monorepo folder will be created"),
+    cwd: z.string().min(1).describe(
+      "Parent directory where the new monorepo folder will be created"
+    ),
     ...scaffoldOptionsSchema.shape
   },
   async ({ cwd, ...input }) => {

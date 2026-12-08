@@ -19,6 +19,7 @@ import {
   KeyRound,
   Bot,
   Terminal,
+  Sparkles,
   Container,
   ChevronDown,
 } from 'lucide-react';
@@ -64,6 +65,8 @@ const renderIcon = (type?: string) => {
       return <Bot {...iconProps} />;
     case 'terminal':
       return <Terminal {...iconProps} />;
+    case 'sparkles':
+      return <Sparkles {...iconProps} />;
     case 'container':
       return <Container {...iconProps} />;
     default:

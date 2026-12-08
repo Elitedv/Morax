@@ -86,11 +86,11 @@ export const getDocMeta = (slug = 'introduction'): DocMetadata => {
       };
     case 'upgrade-skill':
       return {
-        title: 'Upgrade Skill',
+        title: 'Essential Upgrades',
         subtitle:
           'Installable public AI agent skill for Morax monorepo upgrades and refactors.',
         toc: UPGRADE_SKILL_TOC,
-        rawMarkdown: `# Upgrade Skill\n\nInstall the official monorepo-essential-upgrades skill via \`npx skills add Elitedv/morax --skill monorepo-essential-upgrades\`.`,
+        rawMarkdown: `# Essential Upgrades\n\nInstall the official monorepo-essential-upgrades skill via \`npx skills add Elitedv/morax --skill monorepo-essential-upgrades\`.`,
       };
     case 'mcp':
       return {

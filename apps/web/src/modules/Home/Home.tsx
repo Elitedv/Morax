@@ -12,6 +12,7 @@ import Footer from '@/Shared/Footer/Footer';
 const Home = () => {
   const navItems = [
     { label: 'Docs', href: '/docs/installation' },
+    { label: 'MCP', href: '/docs/mcp' },
     { label: 'Github', href: 'https://github.com/Elitedv/morax' },
     { label: 'NPM', href: 'https://www.npmjs.com/package/create-morax' },
   ];

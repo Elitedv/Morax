@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import Section from '../Seaction/Section';
 
@@ -30,6 +31,7 @@ const FOOTER_LINKS: FooterLink[] = [
   },
   { label: 'process', href: '#process' },
   { label: 'features', href: '#features' },
+  { label: 'mcp', href: '/docs/mcp' },
   {
     label: 'get morax',
     href: 'https://github.com/Elitedv/morax',
@@ -110,21 +112,37 @@ const Footer = () => {
               'flex flex-wrap items-center justify-center gap-x-6 gap-y-3 font-mono text-sm text-zinc-500 uppercase',
             )}
           >
-            {FOOTER_LINKS.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
-                className={cn(
-                  link.highlight
-                    ? 'text-orange-500 hover:text-orange-400 font-semibold transition-colors duration-300'
-                    : 'hover:text-zinc-300 transition-colors duration-300',
-                )}
-              >
-                {link.label}
-              </a>
-            ))}
+            {FOOTER_LINKS.map((link) => {
+              const linkClassName = cn(
+                link.highlight
+                  ? 'text-orange-500 hover:text-orange-400 font-semibold transition-colors duration-300'
+                  : 'hover:text-zinc-300 transition-colors duration-300',
+              );
+
+              if (!link.external && link.href.startsWith('/')) {
+                return (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    className={linkClassName}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              }
+
+              return (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                  className={linkClassName}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </div>
 
           {/* Right Social Links */}

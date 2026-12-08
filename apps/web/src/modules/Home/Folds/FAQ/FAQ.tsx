@@ -54,7 +54,7 @@ const FAQ_ITEMS: FaqItem[] = [
 ];
 
 const FAQ = () => {
-  const [openId, setOpenId] = useState<number | null>(1);
+  const [openId, setOpenId] = useState<number | null>(null);
 
   const toggleItem = (id: number) => {
     setOpenId((prev) => (prev === id ? null : id));
@@ -80,11 +80,12 @@ const FAQ = () => {
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ duration: 0.3, delay: idx * 0.04 }}
                 className={cn(
-                  'bg-zinc-950 border-b border-x border-dashed border-[#0B0B0B] transition-colors duration-300 rounded-none',
-                  idx === FAQ_ITEMS.length - 1 && 'border-t',
+                  'bg-zinc-950 border-b border-x border-dashed transition-colors duration-300 rounded-none',
+                  idx === 0 && 'border-t',
                   isOpen
-                    ? 'border-orange-500/60 bg-[#0d0d0d]'
+                    ? 'border-t border-orange-500/60 bg-[#0d0d0d] relative z-10'
                     : 'border-zinc-700 hover:border-zinc-600',
+                  isOpen && idx > 0 && '-mt-px',
                 )}
               >
                 <button

@@ -33,11 +33,13 @@ const subscribeCanHover = (onChange: () => void) => {
 
 const getCanHoverSnapshot = () => window.matchMedia(HOVER_MEDIA_QUERY).matches;
 
+const SIDEBAR_STORAGE_KEY = 'morax_docs_sidebar_collapsed_v6';
+
 // Default state: Get Started and Applications are OPEN (false = not collapsed), all others COLLAPSED (true)
 const DEFAULT_COLLAPSED_STATE: Record<string, boolean> = {
   'Get Started': false,
   Applications: false,
-  Packages: false,
+  Packages: true,
   'Workflow & DevOps': true,
   'AI Agents': true,
 };
@@ -66,7 +68,7 @@ export const DocsSidebar = ({
   >(() => {
     if (typeof window !== 'undefined') {
       try {
-        const saved = sessionStorage.getItem('morax_docs_sidebar_collapsed_v5');
+        const saved = sessionStorage.getItem(SIDEBAR_STORAGE_KEY);
         if (saved) {
           return { ...DEFAULT_COLLAPSED_STATE, ...JSON.parse(saved) };
         }
@@ -138,10 +140,7 @@ export const DocsSidebar = ({
       memoryCollapsedState = next;
       if (typeof window !== 'undefined') {
         try {
-          sessionStorage.setItem(
-            'morax_docs_sidebar_collapsed',
-            JSON.stringify(next),
-          );
+          sessionStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify(next));
         } catch {
           // ignore
         }

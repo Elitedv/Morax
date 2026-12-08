@@ -16,6 +16,7 @@ export interface DocsNavItem {
     | 'key'
     | 'bot'
     | 'terminal'
+    | 'sparkles'
     | 'container';
   badge?: string;
   children?: DocsNavItem[];
@@ -43,27 +44,6 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
         icon: 'comparison',
       },
       {
-        id: 'skills',
-        title: 'Skill',
-        href: '/docs/skills',
-        icon: 'bot',
-        badge: 'NEW',
-      },
-      {
-        id: 'upgrade-skill',
-        title: 'Upgrade Skill',
-        href: '/docs/upgrade-skill',
-        icon: 'sliders',
-        badge: 'NEW',
-      },
-      {
-        id: 'mcp',
-        title: 'MCP',
-        href: '/docs/mcp',
-        icon: 'terminal',
-        badge: 'NEW',
-      },
-      {
         id: 'installation',
         title: 'Installation',
         href: '/docs/installation',
@@ -74,6 +54,27 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
         title: 'Basic Usage',
         href: '/docs/basic-usage',
         icon: 'sliders',
+      },
+      {
+        id: 'upgrade-skill',
+        title: 'Essential Upgrades',
+        href: '/docs/upgrade-skill',
+        icon: 'sparkles',
+        badge: 'NEW',
+      },
+      {
+        id: 'skills',
+        title: 'Skill',
+        href: '/docs/skills',
+        icon: 'bot',
+        badge: 'NEW',
+      },
+      {
+        id: 'mcp',
+        title: 'MCP',
+        href: '/docs/mcp',
+        icon: 'terminal',
+        badge: 'NEW',
       },
     ],
   },
