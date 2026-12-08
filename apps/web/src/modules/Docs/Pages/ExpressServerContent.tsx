@@ -7,7 +7,7 @@ export const EXPRESS_SERVER_TOC = [
   { id: 'overview', label: 'Overview' },
   { id: 'structure', label: 'Project Structure' },
   { id: 'server-code', label: 'Server Setup' },
-  { id: 'database', label: 'Database Access (@repo/db)' },
+  { id: 'database', label: 'Database Access (@packages/db)' },
   { id: 'middleware', label: 'Middleware & Routes' },
   { id: 'scripts', label: 'Development & Build' },
   { id: 'deployment', label: 'Docker & Deployment' },
@@ -18,7 +18,7 @@ export const ExpressServerContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Express API Server (`apps/server`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -56,8 +56,8 @@ export const ExpressServerContent = () => {
               Monorepo Integration
             </span>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Pre-wired with @repo/db (Drizzle) and @repo/env with TypeScript
-              type checks.
+              Pre-wired with @packages/db (Drizzle) and @packages/env with
+              TypeScript type checks.
             </p>
           </div>
         </div>
@@ -68,7 +68,7 @@ export const ExpressServerContent = () => {
         id="structure"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Project Structure
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -81,8 +81,8 @@ export const ExpressServerContent = () => {
           code={`apps/server/
 ├── src/
 │   └── index.ts          # Express application, routes, error handlers
-├── package.json          # Dependencies: express, cors, @repo/db, @repo/env
-├── tsconfig.json         # Extends @repo/typescript-config
+├── package.json          # Dependencies: express, cors, @packages/db, @packages/env
+├── tsconfig.json         # Extends @packages/typescript-config
 └── Dockerfile            # Multi-stage production container build`}
           language="bash"
         />
@@ -93,7 +93,7 @@ export const ExpressServerContent = () => {
         id="server-code"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Server Setup (`src/index.ts`)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -105,7 +105,7 @@ export const ExpressServerContent = () => {
           filename="apps/server/src/index.ts (Express)"
           code={`import express from 'express';
 import cors from 'cors';
-import { db, users } from '@repo/db';
+import { db, users } from '@packages/db';
 
 const app = express();
 
@@ -162,17 +162,17 @@ export default app;`}
         id="database"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
-          Database Access (`@repo/db`)
+        <h2 className="text-2xl font-normal text-white tracking-tight">
+          Database Access (`@packages/db`)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
           Query your Postgres database directly with Drizzle ORM imported from{' '}
-          <strong className="text-white">@repo/db</strong>:
+          <strong className="text-white">@packages/db</strong>:
         </p>
 
         <DocsCodeBlock
           filename="Example Express Route Handler"
-          code={`import { db, users } from '@repo/db';
+          code={`import { db, users } from '@packages/db';
 import { eq } from 'drizzle-orm';
 
 // Get user by ID
@@ -206,7 +206,7 @@ app.post('/api/v1/user', async (req, res) => {
         id="middleware"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Middleware & Routes
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -217,7 +217,7 @@ app.post('/api/v1/user', async (req, res) => {
         <DocsCodeBlock
           filename="apps/server/src/routes/users.ts"
           code={`import { Router } from 'express';
-import { db, users } from '@repo/db';
+import { db, users } from '@packages/db';
 
 export const userRouter = Router();
 
@@ -237,7 +237,7 @@ userRouter.get('/', async (req, res) => {
         id="scripts"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Development & Build
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -263,7 +263,7 @@ pnpm --filter server build`}
         id="deployment"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Docker & Deployment
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

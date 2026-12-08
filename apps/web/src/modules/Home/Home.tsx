@@ -3,6 +3,7 @@ import MoraxImage from './Folds/MoraxImage';
 import Process from './Folds/Process/Process';
 import Features from './Folds/Features/Features';
 import Workflow from './Folds/Workflow/Workflow';
+import FAQ from './Folds/FAQ/FAQ';
 import BackgroundLines from '@/Shared/BackgroundLines/BackgroundLines';
 import Navbar from '@/Shared/Navbar';
 import CTA from '@/Shared/CTA/CTA';
@@ -11,6 +12,7 @@ import Footer from '@/Shared/Footer/Footer';
 const Home = () => {
   const navItems = [
     { label: 'Docs', href: '/docs/installation' },
+    { label: 'MCP', href: '/docs/mcp' },
     { label: 'Github', href: 'https://github.com/Elitedv/morax' },
     { label: 'NPM', href: 'https://www.npmjs.com/package/create-morax' },
   ];
@@ -24,6 +26,7 @@ const Home = () => {
         <Process />
         <Features />
         <Workflow />
+        <FAQ />
         <CTA />
         <Footer />
       </BackgroundLines>

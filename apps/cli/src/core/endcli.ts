@@ -25,24 +25,25 @@ export function endCli(
     if (options.hasDockerScripts) {
       instructions +=
         `\n\n${pc.bold('Docker Infrastructure (Runner scripts):')}\n` +
-        ` • Start all:       ${pc.cyan('pnpm docker:up')}\n` +
-        ` • Stop all:        ${pc.cyan('pnpm docker:down')}`;
+        ` • Interactive CLI:  ${pc.cyan('pnpm docker')}\n` +
+        ` • Start all:        ${pc.cyan('pnpm docker up')}\n` +
+        ` • Stop all:         ${pc.cyan('pnpm docker down')}`;
       if (options.dockerServices?.postgres) {
-        instructions += `\n • Start Postgres:  ${pc.cyan('pnpm docker db')}`;
+        instructions += `\n • Start Postgres:   ${pc.cyan('pnpm docker up postgres')}`;
       }
       if (options.dockerServices?.redis) {
-        instructions += `\n • Start Redis:     ${pc.cyan('pnpm docker redis')}`;
+        instructions += `\n • Start Redis:      ${pc.cyan('pnpm docker up redis')}`;
       }
     } else {
       instructions +=
         `\n\n${pc.bold('Docker Infrastructure:')}\n` +
-        ` • Start all:       ${pc.cyan('docker compose --env-file .env -f docker/docker-compose.yml up -d')}\n` +
-        ` • Stop all:        ${pc.cyan('docker compose --env-file .env -f docker/docker-compose.yml down')}`;
+        ` • Start all:        ${pc.cyan('docker compose --env-file docker/.env -f docker/docker-compose.yml up -d')}\n` +
+        ` • Stop all:         ${pc.cyan('docker compose --env-file docker/.env -f docker/docker-compose.yml down')}`;
       if (options.dockerServices?.postgres) {
-        instructions += `\n • Start Postgres:  ${pc.cyan('docker compose --env-file .env -f docker/docker-compose.yml --profile postgres up -d')}`;
+        instructions += `\n • Start Postgres:   ${pc.cyan('docker compose --env-file docker/.env -f docker/docker-compose.yml --profile postgres up -d')}`;
       }
       if (options.dockerServices?.redis) {
-        instructions += `\n • Start Redis:     ${pc.cyan('docker compose --env-file .env -f docker/docker-compose.yml --profile redis up -d')}`;
+        instructions += `\n • Start Redis:      ${pc.cyan('docker compose --env-file docker/.env -f docker/docker-compose.yml --profile redis up -d')}`;
       }
     }
   }
@@ -50,10 +51,10 @@ export function endCli(
   if (options.hasDb && options.orm === 'drizzle') {
     instructions +=
       `\n\n${pc.bold('Database commands (packages/db - Drizzle ORM):')}\n` +
-      ` • Push schema:    ${pc.cyan('pnpm --filter @repo/db db:push')}\n` +
-      ` • Seed database:  ${pc.cyan('pnpm --filter @repo/db db:seed')}\n` +
-      ` • Drizzle Studio: ${pc.cyan('pnpm --filter @repo/db db:studio')}\n` +
-      ` • Generate SQL:   ${pc.cyan('pnpm --filter @repo/db db:generate')}`;
+      ` • Push schema:    ${pc.cyan('pnpm --filter @packages/db db:push')}\n` +
+      ` • Seed database:  ${pc.cyan('pnpm --filter @packages/db db:seed')}\n` +
+      ` • Drizzle Studio: ${pc.cyan('pnpm --filter @packages/db db:studio')}\n` +
+      ` • Generate SQL:   ${pc.cyan('pnpm --filter @packages/db db:generate')}`;
   }
 
   console.log(instructions);

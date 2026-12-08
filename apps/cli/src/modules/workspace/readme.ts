@@ -22,18 +22,18 @@ export async function setupReadme(
         '### Docker Infrastructure',
         'Manage local services using the workspace helper script:',
         '```bash',
-        './scripts/command.sh infra-up       # Start all local docker services in background',
-        './scripts/command.sh infra-down     # Stop all local docker services',
+        './scripts/docker.sh infra-up       # Start all local docker services in background',
+        './scripts/docker.sh infra-down     # Stop all local docker services',
         ...(options.dockerServices?.postgres
           ? [
-              './scripts/command.sh postgres-up   # Start PostgreSQL service only',
-              './scripts/command.sh postgres-down # Stop PostgreSQL service only',
+              './scripts/docker.sh postgres-up   # Start PostgreSQL service only',
+              './scripts/docker.sh postgres-down # Stop PostgreSQL service only',
             ]
           : []),
         ...(options.dockerServices?.redis
           ? [
-              './scripts/command.sh redis-up      # Start Redis service only',
-              './scripts/command.sh redis-down    # Stop Redis service only',
+              './scripts/docker.sh redis-up      # Start Redis service only',
+              './scripts/docker.sh redis-down    # Stop Redis service only',
             ]
           : []),
         '```',
@@ -70,10 +70,10 @@ export async function setupReadme(
       '### Database (Drizzle ORM)',
       'Manage schema migrations, seeding, and visual database inspector:',
       '```bash',
-      'pnpm --filter @repo/db db:push      # Push schema directly to database',
-      'pnpm --filter @repo/db db:seed      # Seed starter database records',
-      'pnpm --filter @repo/db db:studio    # Open Drizzle Studio visual GUI',
-      'pnpm --filter @repo/db db:generate  # Generate migration SQL files',
+      'pnpm --filter @packages/db db:push      # Push schema directly to database',
+      'pnpm --filter @packages/db db:seed      # Seed starter database records',
+      'pnpm --filter @packages/db db:studio    # Open Drizzle Studio visual GUI',
+      'pnpm --filter @packages/db db:generate  # Generate migration SQL files',
       '```',
       '',
     ];
@@ -82,11 +82,11 @@ export async function setupReadme(
   let authDocs: string[] = [];
   if (options.hasAuth) {
     authDocs = [
-      '### Authentication (@repo/auth)',
+      '### Authentication (@packages/auth)',
       'Better Auth server endpoints are mounted at `/api/auth/*` on your API server.',
-      'Server-side authentication instance and origins are exported from `@repo/auth`:',
+      'Server-side authentication instance and origins are exported from `@packages/auth`:',
       '```typescript',
-      "import { auth } from '@repo/auth';",
+      "import { auth } from '@packages/auth';",
       '```',
       '',
     ];

@@ -1,19 +1,24 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
+import { FileSliders, Cog, Unlink } from 'lucide-react';
 import {
-  Check,
-  Calendar,
-  Terminal,
-  Globe,
-  Palette,
-  Database,
-  Link2,
-  FileSliders,
-  Cog,
-  Unlink,
-} from 'lucide-react';
+  InteractivePromptVisual,
+  DynamicScaffoldingVisual,
+  WorkspaceResolutionVisual,
+} from './ProcessWireframes';
+import {
+  ProcessStackedCards,
+  type StackedPhaseCard,
+} from './ProcessStackedCards';
+
+export {
+  InteractivePromptVisual,
+  DynamicScaffoldingVisual,
+  WorkspaceResolutionVisual,
+};
 
 // Phase Data Interface for Morax
 interface PhaseData {
@@ -23,6 +28,7 @@ interface PhaseData {
   icon: React.ReactNode;
   leftTitle: string;
   leftDesc: string;
+  cards: [StackedPhaseCard, StackedPhaseCard, StackedPhaseCard];
   rightStatus: string;
 }
 
@@ -35,6 +41,17 @@ const PHASES: PhaseData[] = [
     leftTitle: 'Define Your Monorepo Architecture',
     leftDesc:
       'Configure apps and shared packages interactively in seconds through a modern CLI.',
+    cards: [
+      { id: '01-stack', label: 'STACK', metric: '80%', icon: 'layers' },
+      { id: '01-config', label: 'CONFIG', metric: '90%', icon: 'sliders' },
+      {
+        id: '01-ready',
+        label: 'CLI READY',
+        metric: '98%',
+        delta: '12%',
+        icon: 'workflow',
+      },
+    ],
     rightStatus: 'CONFIG ACTIVE',
   },
   {
@@ -45,6 +62,17 @@ const PHASES: PhaseData[] = [
     leftTitle: 'Dynamic CLIs, Always Current Templates',
     leftDesc:
       'Dynamically executes official generators so your stack always runs the latest features.',
+    cards: [
+      { id: '02-clis', label: 'CLIS', metric: '85%', icon: 'terminal' },
+      { id: '02-lint', label: 'LINT', metric: '92%', icon: 'shield' },
+      {
+        id: '02-speed',
+        label: 'SPEED GAIN',
+        metric: '99%',
+        delta: '14%',
+        icon: 'cpu',
+      },
+    ],
     rightStatus: 'ORCHESTRATING 58%',
   },
   {
@@ -55,11 +83,20 @@ const PHASES: PhaseData[] = [
     leftTitle: 'Zero-Configuration Symlinking & Bootstrapping',
     leftDesc:
       'Automatically injects workspace symlinks and bootstraps dependencies with zero manual setup.',
+    cards: [
+      { id: '03-links', label: 'LINKS', metric: '88%', icon: 'link' },
+      { id: '03-env', label: 'ENV', metric: '94%', icon: 'fileCode' },
+      {
+        id: '03-linked',
+        label: 'LINKED',
+        metric: '100%',
+        delta: '8%',
+        icon: 'rocket',
+      },
+    ],
     rightStatus: 'BOOTSTRAPPED 100%',
   },
 ];
-
-/* Component-wise Right Card Visuals for Morax */
 
 /* Helper function to resolve Visual component based on active index */
 const renderVisual = (id: number) => {
@@ -77,26 +114,26 @@ const renderVisual = (id: number) => {
 
 /* Main ProcessCards Component holding all logic */
 const ProcessCards = () => {
-  const [activeTab, setActiveTab] = useState<number>(1); // Default to Phase 2
+  const [activeTab, setActiveTab] = useState<number>(1);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Auto-play stepper every 6 seconds
+  // Auto-play stepper every 5 seconds (1 -> 2 -> 3 -> 1)
   useEffect(() => {
-    if (isPlaying) {
-      timerRef.current = setInterval(() => {
-        setActiveTab((prev) => (prev === 3 ? 1 : prev + 1));
-      }, 6000);
-    }
+    if (!isPlaying) return;
+    timerRef.current = setInterval(() => {
+      setActiveTab((prev) => (prev === 3 ? 1 : prev + 1));
+    }, 5000);
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isPlaying]);
+  }, [isPlaying, activeTab]);
 
   const handleTabSelect = (id: number) => {
     setActiveTab(id);
-    setIsPlaying(false); // Pause auto-play on manual interaction
   };
+
+  const currentPhase = PHASES[activeTab - 1];
 
   return (
     <>
@@ -139,36 +176,64 @@ const ProcessCards = () => {
         onMouseEnter={() => setIsPlaying(false)}
         onMouseLeave={() => setIsPlaying(true)}
       >
-        {/* Left Card: Text & Phase Info */}
-        <div className="relative min-h-[420px]  border border-dashed border-zinc-800 bg-[#0B0B0B] p-8 md:p-12 flex flex-col justify-between overflow-hidden shadow-2xl group hover:border-zinc-700/80 transition-all duration-500 font-fira-code">
-          <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-orange-500/5 blur-[120px] pointer-events-none group-hover:bg-orange-500/10 transition-all duration-500" />
+        {/* Left Card: Layered Perspective Card Stack + Phase Info */}
+        <div className="relative min-h-[460px] border border-dashed border-zinc-800 bg-[#0B0B0B] p-8 md:p-10 flex flex-col justify-between overflow-hidden shadow-2xl group hover:border-zinc-700/80 transition-colors duration-500 font-fira-code">
+          {/* Warm orange ambient glow & subtle dot matrix */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(249,115,22,0.16),transparent_42%)] pointer-events-none" />
+          <div
+            className="absolute inset-x-0 top-0 h-88 opacity-28 pointer-events-none"
+            style={{
+              backgroundImage:
+                'radial-gradient(rgba(249,115,22,0.45) 1px, transparent 1px)',
+              backgroundSize: '14px 14px',
+              maskImage:
+                'linear-gradient(to bottom, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to bottom, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 100%)',
+            }}
+          />
 
-          {/* Top Right Monospace Phase Badge */}
-          <div className="flex justify-end items-center text-[10px] md:text-xs text-zinc-500 tracking-[0.15em] font-medium uppercase select-none">
-            {PHASES[activeTab - 1].badge}
+          {/* Top Row: Step Watermark */}
+          <div className="relative z-10 flex items-center justify-start select-none">
+            <span className="font-mono text-xs text-[#FF5A00] tracking-widest">
+              0{currentPhase.id}
+            </span>
           </div>
 
-          {/* Heading and Description */}
-          <div className="mt-auto z-10">
-            <h3 className="text-lg md:text-xl text-white font-medium mb-5 tracking-tight leading-[1.2] transition-all duration-300">
-              {PHASES[activeTab - 1].leftTitle}
+          {/* Center: 3-Layer Perspective Frosted Card Stack */}
+          <div className="relative z-10 my-4 flex items-center justify-center">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentPhase.id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="flex items-center justify-center w-full"
+              >
+                <ProcessStackedCards cards={currentPhase.cards} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Heading */}
+          <div className="relative z-10 mt-auto">
+            <h3 className="text-lg md:text-xl text-white font-medium tracking-tight leading-[1.2] transition-colors duration-300">
+              {currentPhase.leftTitle}
             </h3>
-            <p className="font-mono text-zinc-400 text-xs md:text-[13px] leading-relaxed transition-all duration-300 max-w-lg">
-              {PHASES[activeTab - 1].leftDesc}
-            </p>
           </div>
         </div>
 
         {/* Right Card: Visualization Wrapper */}
-        <div className="relative min-h-[420px] border-dashed border border-zinc-800/80 bg-[#0B0B0B] p-8 md:p-10 flex items-center justify-center overflow-hidden shadow-2xl transition-all duration-500 font-fira-code ">
+        <div className="relative min-h-[460px] border-dashed border border-zinc-800/80 bg-[#0B0B0B] p-6 md:p-8 flex items-center justify-center overflow-hidden shadow-2xl transition-all duration-500 font-fira-code ">
           {/* Top Right Status Monospace Label */}
           <div className="absolute top-6 right-8 font-mono text-xs text-orange-500 font-semibold tracking-wider select-none flex items-center gap-2">
             <div className="size-2 shrink-0 animate-caret-blink bg-orange-500 rounded-full shadow-[0_0_8px_#f97316]" />
-            {PHASES[activeTab - 1].rightStatus}
+            {currentPhase.rightStatus}
           </div>
 
           {/* Render Component-wise Visual */}
-          <div className="w-full h-full flex items-center justify-center min-h-[300px]">
+          <div className="w-full h-full pt-8 flex items-center justify-center min-h-[340px]">
             {renderVisual(activeTab)}
           </div>
         </div>
@@ -178,250 +243,3 @@ const ProcessCards = () => {
 };
 
 export default ProcessCards;
-
-// 1. Interactive Config Visual (Phase 1)
-export const InteractivePromptVisual = () => {
-  return (
-    <div className="w-full max-w-sm flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Sleek Terminal Box */}
-      <div className="bg-[#060606] border border-zinc-900 rounded-none p-4 shadow-2xl flex flex-col gap-4.5 font-mono text-[11.5px] leading-[1.6]">
-        {/* Terminal Header */}
-        <div className="flex items-center justify-between border-b border-zinc-900 pb-3.5 mb-1.5 select-none">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
-            <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></span>
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
-          </div>
-          <span className="text-zinc-500 tracking-wider text-[10px]">
-            MORAX CLI
-          </span>
-        </div>
-
-        {/* Prompt contents */}
-        <div className="flex flex-col gap-3">
-          <div className="text-zinc-400">
-            <span className="text-orange-500">$</span> npm create morax
-          </div>
-
-          <div className="text-zinc-100 flex flex-col gap-3.5 mt-3">
-            <div className="flex items-center gap-2">
-              <span className="text-emerald-400 font-bold">?</span>
-              <span className="font-sans font-medium text-xs text-zinc-300">
-                What is the name of your monorepo?
-              </span>
-              <span className="text-orange-500">› my-app</span>
-            </div>
-
-            <div className="flex flex-col gap-2 mt-1.5 border-l border-zinc-900/80 pl-3.5">
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-400 font-bold">?</span>
-                <span className="font-sans font-medium text-xs text-zinc-300">
-                  Select applications in apps/:
-                </span>
-              </div>
-              <div className="text-zinc-400 flex flex-col gap-1.5 pl-3 select-none">
-                <div className="flex items-center gap-2 text-emerald-400">
-                  <span>[x]</span>
-                  <span>Next.js Application (web)</span>
-                </div>
-                <div className="flex items-center gap-2 text-emerald-400">
-                  <span>[x]</span>
-                  <span>Vite + React Template (desktop)</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2 mt-1.5 border-l border-zinc-900/80 pl-3.5">
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-400 font-bold">?</span>
-                <span className="font-sans font-medium text-xs text-zinc-300">
-                  Select shared packages in packages/:
-                </span>
-              </div>
-              <div className="text-zinc-400 flex flex-col gap-1.5 pl-3 select-none">
-                <div className="flex items-center gap-2 text-emerald-400">
-                  <span>[x]</span>
-                  <span>Shared UI Components (@workspace/ui)</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 2. Dynamic Scaffolding Visual (Phase 2 - Morax Orchestrator)
-export const DynamicScaffoldingVisual = () => {
-  return (
-    <div className="w-full flex items-center justify-center relative animate-in fade-in slide-in-from-bottom-4 duration-500 select-none">
-      <div className="w-full max-w-md flex items-center gap-4 relative">
-        {/* Left Column: Flow Icons */}
-        <div className="flex flex-col items-center justify-between h-48 py-2 relative z-10 font-sans">
-          {/* Top: Terminal Shell Icon */}
-          <div className="flex items-center justify-center w-12 h-12 bg-orange-500/5 border border-orange-500/20 rounded-none text-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.05)]">
-            <Terminal className="w-5.5 h-5.5" />
-          </div>
-
-          {/* Vertical connecting wire */}
-          <div className="w-px bg-zinc-800/80 h-16 relative">
-            <span className="absolute top-1/4 left-1/2 -translate-x-1/2 w-0.5 h-6 bg-orange-500 shadow-[0_0_8px_#f97316]"></span>
-          </div>
-
-          {/* Bottom: Morax Engine Turbine Spinner */}
-          <div className="flex items-center justify-center w-12 h-12 rounded-full relative bg-zinc-950 border border-zinc-900 shadow-md">
-            <svg
-              viewBox="0 0 100 100"
-              className="w-9 h-9 text-zinc-300 animate-[spin_10s_linear_infinite]"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <circle
-                cx="50"
-                cy="50"
-                r="45"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeDasharray="6 6"
-                className="opacity-20"
-              />
-              <circle cx="50" cy="50" r="7" fill="currentColor" />
-              <path
-                d="M50 20 C56 34, 44 45, 50 45 C44 45, 32 34, 50 20 Z"
-                fill="currentColor"
-                transform="rotate(0 50 50)"
-              />
-              <path
-                d="M50 20 C56 34, 44 45, 50 45 C44 45, 32 34, 50 20 Z"
-                fill="currentColor"
-                transform="rotate(45 50 50)"
-              />
-              <path
-                d="M50 20 C56 34, 44 45, 50 45 C44 45, 32 34, 50 20 Z"
-                fill="currentColor"
-                transform="rotate(90 50 50)"
-              />
-              <path
-                d="M50 20 C56 34, 44 45, 50 45 C44 45, 32 34, 50 20 Z"
-                fill="currentColor"
-                transform="rotate(135 50 50)"
-              />
-              <path
-                d="M50 20 C56 34, 44 45, 50 45 C44 45, 32 34, 50 20 Z"
-                fill="currentColor"
-                transform="rotate(180 50 50)"
-              />
-              <path
-                d="M50 20 C56 34, 44 45, 50 45 C44 45, 32 34, 50 20 Z"
-                fill="currentColor"
-                transform="rotate(225 50 50)"
-              />
-              <path
-                d="M50 20 C56 34, 44 45, 50 45 C44 45, 32 34, 50 20 Z"
-                fill="currentColor"
-                transform="rotate(270 50 50)"
-              />
-              <path
-                d="M50 20 C56 34, 44 45, 50 45 C44 45, 32 34, 50 20 Z"
-                fill="currentColor"
-                transform="rotate(315 50 50)"
-              />
-            </svg>
-          </div>
-        </div>
-
-        {/* Horizontal connecting wire */}
-        <div className="w-12 bg-zinc-800/85 h-px relative self-end mb-6">
-          <span className="absolute top-1/2 left-1/3 -translate-y-1/2 w-6 h-[1.5px] bg-orange-500 shadow-[0_0_8px_#f97316]"></span>
-        </div>
-
-        {/* Right Column: Execution Shell Card */}
-        <div className="flex-1 bg-[#060606] border border-zinc-900 rounded-none p-5 shadow-2xl relative font-sans">
-          <div className="flex flex-col gap-3">
-            <div className="border-b border-zinc-900 pb-3 flex items-center gap-1.5 text-xs">
-              <span className="text-zinc-500">Executing:</span>
-              <span className="text-zinc-100 font-semibold tracking-wide font-mono text-[10px]">
-                npx create-next-app
-              </span>
-            </div>
-            <p className="font-mono text-zinc-400 text-[11px] leading-relaxed select-text pr-1">
-              Scaffolding web application in /apps/web. Downloading
-              dependencies: react, react-dom, tailwindcss, typescript...
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 3. Workspace Resolution Visual (Phase 3)
-export const WorkspaceResolutionVisual = () => {
-  return (
-    <div className="w-full max-w-sm flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500 select-none">
-      {/* Dependency Links Graph */}
-      <div className="bg-[#060606] border border-zinc-900 rounded-none p-5 shadow-2xl flex flex-col gap-4">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-zinc-900">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.15)]">
-              <Check className="w-5 h-5" />
-            </div>
-            <div className="flex flex-col font-sans">
-              <span className="font-mono text-[10px] text-zinc-500 tracking-wider">
-                PNPM WORKSPACE
-              </span>
-              <span className="text-xs font-semibold text-zinc-100">
-                Resolution Successful
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Dependency Mapping List */}
-        <div className="flex flex-col gap-2 font-mono text-[11px] leading-relaxed">
-          {/* Item 1 */}
-          <div className="bg-zinc-950/80 border border-zinc-900  p-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4 text-orange-500" />
-              <span className="text-zinc-300">apps/web</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-zinc-500">
-              <span>linked</span>
-              <Link2 className="w-3.5 h-3.5 text-blue-400" />
-            </div>
-          </div>
-
-          {/* Item 2 */}
-          <div className="bg-zinc-950/80 border border-zinc-900 p-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Palette className="w-4 h-4 text-orange-500" />
-              <span className="text-zinc-300">@workspace/ui</span>
-            </div>
-            <span className="text-[10px] text-blue-400 bg-blue-950/25 px-2 py-0.5 rounded border border-blue-900/50">
-              workspace:*
-            </span>
-          </div>
-
-          {/* Item 3 */}
-          <div className="bg-zinc-950/80 border border-zinc-900 p-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Database className="w-4 h-4 text-orange-500" />
-              <span className="text-zinc-300">@workspace/db</span>
-            </div>
-            <span className="text-[10px] text-blue-400 bg-blue-950/25 px-2 py-0.5 rounded border border-blue-900/50">
-              workspace:*
-            </span>
-          </div>
-        </div>
-
-        {/* Global check stats */}
-        <div className="flex justify-between items-center text-[10px] font-mono text-zinc-500 px-1 pt-1 border-t border-zinc-900">
-          <span>pnpm-workspace.yaml</span>
-          <span className="text-blue-400">RESOLVED</span>
-        </div>
-      </div>
-    </div>
-  );
-};

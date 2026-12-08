@@ -269,7 +269,7 @@ export const ESLintIcon = ({ active = false }: { active?: boolean }) => {
   );
 };
 
-// 5. Prettier Icon (Brush / Sparkles)
+// 5. Prettier / Formatter Icon (Aligned Code Bars)
 export const PrettierIcon = ({ active = false }: { active?: boolean }) => {
   return (
     <svg
@@ -279,17 +279,17 @@ export const PrettierIcon = ({ active = false }: { active?: boolean }) => {
       className="w-5 h-5"
     >
       <path
-        d="M12 3L14.5 8.5L20 11L14.5 13.5L12 19L9.5 13.5L4 11L9.5 8.5L12 3Z"
+        d="M4 6H14M4 10H20M8 14H18M4 18H12"
         stroke={active ? '#f97316' : '#52525b'}
-        strokeWidth="1.5"
-        strokeLinejoin="round"
+        strokeWidth="1.75"
+        strokeLinecap="round"
         className="transition-colors duration-300"
       />
-      <path
-        d="M5 3L6 5M3 5L5 6M19 19L20 21M21 19L19 20"
-        stroke={active ? '#f97316' : '#71717a'}
-        strokeWidth="1"
-        strokeLinecap="round"
+      <circle
+        cx="19"
+        cy="6"
+        r="1.5"
+        fill={active ? '#f97316' : '#71717a'}
         className="transition-colors duration-300"
       />
     </svg>

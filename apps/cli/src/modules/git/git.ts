@@ -32,10 +32,8 @@ export async function gitInit(projectPath: string) {
     '',
     '# Environments',
     '.env',
-    '.env.local',
-    '.env.development.local',
-    '.env.test.local',
-    '.env.production.local',
+    '.env.*',
+    '!.env.example',
     '',
     '# AI Agent Skills & Tooling',
     '.agents/',
@@ -61,10 +59,18 @@ export async function gitInit(projectPath: string) {
   );
 }
 
-export async function runGitSetup(projectPath: string): Promise<boolean> {
-  const gitPrompt = await promptGit();
-
-  handleCancel(gitPrompt);
+export async function runGitSetup(
+  projectPath: string,
+  nonInteractiveGit?: boolean,
+): Promise<boolean> {
+  let gitPrompt: boolean;
+  if (nonInteractiveGit !== undefined) {
+    gitPrompt = nonInteractiveGit;
+  } else {
+    const answer = await promptGit();
+    handleCancel(answer);
+    gitPrompt = Boolean(answer);
+  }
 
   let gitInitialized = false;
   if (gitPrompt) {
@@ -81,4 +87,25 @@ export async function runGitSetup(projectPath: string): Promise<boolean> {
     }
   }
   return gitInitialized;
+}
+
+export async function commitInitialProject(projectPath: string): Promise<void> {
+  const s = spinner();
+  s.start('Creating initial Git commit...');
+  try {
+    await runCommand('git add -A', { cwd: projectPath, silent: true });
+    await runCommand('git commit --no-verify -m "initialize project"', {
+      cwd: projectPath,
+      silent: true,
+    });
+    s.stop(
+      pc.green('✔ Success: Created initial commit ("initialize project")'),
+    );
+  } catch (error: any) {
+    s.stop(
+      pc.yellow(
+        `⚠ Note: Initial Git commit skipped (${error.message || 'git commit failed'})`,
+      ),
+    );
+  }
 }

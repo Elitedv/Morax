@@ -16,7 +16,7 @@ export const DeploymentContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Docker & Production Deployment
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -31,7 +31,7 @@ export const DeploymentContent = () => {
         id="docker-setup"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Multi-Stage Dockerfile
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -65,7 +65,7 @@ CMD ["node", "dist/index.js"]`}
         id="docker-compose"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Local Multi-Service Docker Compose
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -98,7 +98,7 @@ volumes:
         id="vercel-deploy"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Deploying Next.js to Vercel
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -123,7 +123,7 @@ apps/web/.next`}
         id="production-tips"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Production Best Practices
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

@@ -2,22 +2,29 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
-import { ClaudeLogo, GrokLogo } from '@/Shared/AiLogos';
+import { ChatGptLogo, ClaudeLogo, GrokLogo } from '@/Shared/AiLogos';
+import { buildDocPrompt, type DocMetadata } from '../docsMeta';
 
 interface OpenInAiDropdownProps {
-  title: string;
-  markdown: string;
+  meta: DocMetadata;
   slug?: string;
 }
 
 interface AiOption {
-  id: 'claude' | 'grok';
+  id: 'chatgpt' | 'claude' | 'grok';
   name: string;
   icon: React.ReactNode;
   getUrl: (prompt: string) => string;
 }
 
-const AI_OPTIONS: AiOption[] = [
+const CHATGPT_OPTION: AiOption = {
+  id: 'chatgpt',
+  name: 'ChatGPT',
+  icon: <ChatGptLogo className="w-3.5 h-3.5 shrink-0 text-emerald-400" />,
+  getUrl: (prompt) => `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`,
+};
+
+const DROPDOWN_OPTIONS: AiOption[] = [
   {
     id: 'claude',
     name: 'Claude',
@@ -33,21 +40,14 @@ const AI_OPTIONS: AiOption[] = [
   },
 ];
 
-export const OpenInAiDropdown = ({
-  title,
-  markdown,
-  slug,
-}: OpenInAiDropdownProps) => {
+/**
+ * Combined split button: primary side opens ChatGPT directly; chevron toggles Claude & Grok menu.
+ */
+export const OpenInAiDropdown = ({ meta, slug }: OpenInAiDropdownProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeCopied, setActiveCopied] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const docUrl = slug
-    ? `https://morax.elitedev.space/docs/${slug}`
-    : 'https://morax.elitedev.space/docs';
-  const siteUrl = 'https://morax.elitedev.space/';
-
-  // Close dropdown on outside click or Escape key
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -76,9 +76,8 @@ export const OpenInAiDropdown = ({
   }, [isOpen]);
 
   const handleOpenAi = async (option: AiOption) => {
-    const prompt = `I am reading the official documentation for Morax (The Next-Gen PNPM Workspace & Monorepo Scaffolder CLI).\n\nDocumentation Page: "${title}"\nPage URL: ${docUrl}\nWebsite: ${siteUrl}\n\nDocumentation Content:\n${markdown}\n\nPlease help me understand this and how to use it in Morax. You can reference or web-search ${docUrl} or ${siteUrl} for additional details.`;
+    const prompt = buildDocPrompt({ slug, meta, variant: 'chat' });
 
-    // Copy prompt to clipboard
     try {
       await navigator.clipboard.writeText(prompt);
       setActiveCopied(option.id);
@@ -87,36 +86,46 @@ export const OpenInAiDropdown = ({
       // ignore clipboard error
     }
 
-    const url = option.getUrl(prompt);
-    window.open(url, '_blank', 'noopener,noreferrer');
+    window.open(option.getUrl(prompt), '_blank', 'noopener,noreferrer');
     setIsOpen(false);
   };
 
   return (
     <div className="relative inline-block text-left" ref={dropdownRef}>
-      {/* Trigger Button (rounded-none) */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-haspopup="true"
-        aria-expanded={isOpen}
-        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono text-zinc-300 hover:text-white bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition-colors cursor-pointer rounded-none select-none"
-      >
-        <span>Open in</span>
-        <ChevronDown
-          className={`w-3 h-3 text-zinc-400 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-white' : ''
-          }`}
-        />
-      </button>
+      {/* Combined Split Trigger */}
+      <div className="inline-flex items-stretch border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 transition-colors rounded-none select-none">
+        <button
+          type="button"
+          onClick={() => handleOpenAi(CHATGPT_OPTION)}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono text-zinc-300 hover:text-white hover:bg-zinc-900 transition-colors cursor-pointer rounded-none"
+        >
+          {CHATGPT_OPTION.icon}
+          <span>Open in ChatGPT</span>
+        </button>
 
-      {/* Dropdown Menu (rounded-none) */}
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-haspopup="true"
+          aria-expanded={isOpen}
+          aria-label="Open in other AI assistants"
+          className="flex items-center justify-center px-2 py-1.5 border-l border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors cursor-pointer rounded-none"
+        >
+          <ChevronDown
+            className={`w-3 h-3 transition-transform duration-200 ${
+              isOpen ? 'rotate-180 text-white' : ''
+            }`}
+          />
+        </button>
+      </div>
+
+      {/* Dropdown Menu */}
       {isOpen && (
         <div className="absolute right-0 mt-1.5 w-36 rounded-none bg-[#0c0c0c] border border-zinc-800 shadow-2xl shadow-black/80 p-1 z-50 animate-in fade-in zoom-in-95 duration-100 font-mono">
           <div className="px-2 py-1 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
             Open in AI
           </div>
-          {AI_OPTIONS.map((option) => (
+          {DROPDOWN_OPTIONS.map((option) => (
             <button
               key={option.id}
               type="button"

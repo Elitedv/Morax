@@ -1,38 +1,53 @@
 import pc from 'picocolors';
 import fsPromises from 'fs/promises';
 import path from 'path';
-import { confirm, spinner, text } from '@clack/prompts';
+import { confirm, spinner } from '@clack/prompts';
 import handleCancel from '../../../utils/isCancel.js';
 import { runCommand, runInteractiveCommand } from '../../../utils/exec.js';
 import { removeBunLockfiles } from '../../../utils/cleanBunLock.js';
+import { initShadcnInteractive } from './shadcn.js';
 
-export async function setupReact(projectPath: string, isMonorepo = true) {
+export async function setupReact(
+  projectPath: string,
+  isMonorepo = true,
+  nonInteractive?: {
+    tailwind: boolean;
+    shadcn: boolean;
+    shadcnPreset?: string;
+  },
+) {
   const appsDir = isMonorepo
     ? path.join(projectPath, 'apps')
     : path.dirname(projectPath);
 
-  // 1. Print important warnings to prevent blocking
-  console.log(pc.magentaBright('\n🔷 IMPORTANT INSTRUCTIONS:'));
-  console.log(
-    pc.magentaBright(
-      'During the Vite interactive configuration prompts, please select:',
-    ),
-  );
-  console.log(
-    pc.magentaBright(
-      `  1. Install & Start: Choose ${pc.bold('No')} when asked "Install with npm/pnpm and start now?"`,
-    ),
-  );
-  console.log(
-    pc.magentaBright(
-      'This allows Morax CLI to continue automatically configuring your workspace (Oxlint, Prettier, Tailwind, packages, etc.)!',
-    ),
-  );
+  if (!nonInteractive) {
+    // 1. Print important warnings to prevent blocking
+    console.log(pc.magentaBright('\n🔷 IMPORTANT INSTRUCTIONS:'));
+    console.log(
+      pc.magentaBright(
+        'During the Vite interactive configuration prompts, please select:',
+      ),
+    );
+    console.log(
+      pc.magentaBright(
+        `  1. Install & Start: Choose ${pc.bold('No')} when asked "Install with npm/pnpm and start now?"`,
+      ),
+    );
+    console.log(
+      pc.magentaBright(
+        'This allows Morax CLI to continue automatically configuring your workspace (Oxlint, Prettier, Tailwind, packages, etc.)!',
+      ),
+    );
 
-  // 2. Run pnpm create vite@latest interactively!
-  console.log(
-    pc.cyan('\nStarting interactive Vite React application setup...'),
-  );
+    // 2. Run pnpm create vite@latest interactively!
+    console.log(
+      pc.cyan('\nStarting interactive Vite React application setup...'),
+    );
+  } else {
+    console.log(
+      pc.cyan('\nScaffolding Vite React application (non-interactive)...'),
+    );
+  }
 
   // Get list of directories in appsDir before running Vite to auto-detect the chosen project name
   let beforeDirs: string[] = [];
@@ -41,7 +56,18 @@ export async function setupReact(projectPath: string, isMonorepo = true) {
   } catch {}
 
   try {
-    await runInteractiveCommand('bunx', ['create-vite@latest'], appsDir);
+    if (nonInteractive) {
+      const targetDirName = isMonorepo ? 'web' : path.basename(projectPath);
+      await runCommand(
+        `bunx create-vite@latest ${targetDirName} --template react-ts`,
+        {
+          cwd: isMonorepo ? appsDir : path.dirname(projectPath),
+          silent: true,
+        },
+      );
+    } else {
+      await runInteractiveCommand('bunx', ['create-vite@latest'], appsDir);
+    }
 
     // Get list of directories in appsDir after running Vite
     let afterDirs: string[] = [];
@@ -153,17 +179,26 @@ export async function setupReact(projectPath: string, isMonorepo = true) {
     );
 
     // 3. Prompt for Tailwind CSS v4 and shadcn UI setup
-    const setupTailwindPrompt = await confirm({
-      message: 'Do you want to install and configure Tailwind CSS v4?',
-      initialValue: true,
-    });
-    handleCancel(setupTailwindPrompt);
+    let setupTailwindPrompt: boolean;
+    let setupShadcnPrompt: boolean;
+    if (nonInteractive) {
+      setupTailwindPrompt = nonInteractive.tailwind;
+      setupShadcnPrompt = nonInteractive.shadcn;
+    } else {
+      const tw = await confirm({
+        message: 'Do you want to install and configure Tailwind CSS v4?',
+        initialValue: true,
+      });
+      handleCancel(tw);
+      setupTailwindPrompt = Boolean(tw);
 
-    const setupShadcnPrompt = await confirm({
-      message: `Do you want to setup shadcn UI in your Vite React website (apps/${createdDirName})?`,
-      initialValue: true,
-    });
-    handleCancel(setupShadcnPrompt);
+      const sc = await confirm({
+        message: `Do you want to setup shadcn UI in your Vite React website (apps/${createdDirName})?`,
+        initialValue: true,
+      });
+      handleCancel(sc);
+      setupShadcnPrompt = Boolean(sc);
+    }
 
     // Determine if Tailwind needs to be installed (shadcn UI requires Tailwind)
     const needsTailwind = setupTailwindPrompt || setupShadcnPrompt;
@@ -269,36 +304,10 @@ export async function setupReact(projectPath: string, isMonorepo = true) {
 
     if (setupShadcnPrompt) {
       // 8. Prompt for preset and initialize shadcn UI
-      const hasPreset = await confirm({
-        message: 'Do you have a custom shadcn UI preset code?',
-        initialValue: false,
+      await initShadcnInteractive(webDir, 'vite', {
+        nonInteractive: Boolean(nonInteractive),
+        presetCode: nonInteractive?.shadcnPreset,
       });
-      handleCancel(hasPreset);
-
-      let presetCode = '';
-      if (hasPreset) {
-        const enteredPreset = await text({
-          message: 'Enter your custom shadcn UI preset code:',
-          placeholder: 'e.g. 123456',
-          validate: (val) => {
-            if (!val || !val.trim()) return 'Preset code cannot be empty';
-            return;
-          },
-        });
-        handleCancel(enteredPreset);
-        presetCode = (enteredPreset as string).trim();
-      }
-
-      const args = ['shadcn@latest', 'init'];
-      if (presetCode) {
-        args.push('--preset', presetCode);
-      }
-      args.push('--template', 'vite');
-
-      console.log(
-        pc.cyan('\nStarting interactive shadcn UI initialization...'),
-      );
-      await runInteractiveCommand('bunx', args, webDir);
 
       // Clean up any stray bun lockfiles
       await removeBunLockfiles(webDir, projectPath);

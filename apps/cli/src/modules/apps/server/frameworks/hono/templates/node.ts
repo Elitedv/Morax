@@ -1,5 +1,5 @@
 export function renderHonoNodeTemplate(hasDb: boolean): string {
-  const dbImport = hasDb ? ["import { db, users } from '@repo/db';"] : [];
+  const dbImport = hasDb ? ["import { db, users } from '@packages/db';"] : [];
   const userRoute = hasDb
     ? [
         '// Example endpoint querying shared database package (Drizzle ORM)',
@@ -30,7 +30,7 @@ export function renderHonoNodeTemplate(hasDb: boolean): string {
     '',
     'const app = new Hono();',
     'if (!process.env.PORT) {',
-    "  throw new Error('PORT environment variable is required');",
+    "  throw new Error('Missing required environment variable: PORT');",
     '}',
     'const port = Number(process.env.PORT);',
     '',
@@ -55,17 +55,15 @@ export function renderHonoNodeTemplate(hasDb: boolean): string {
     '',
     ...userRoute,
     '',
-    "if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {",
-    '  serve(',
-    '    {',
-    '      fetch: app.fetch,',
-    '      port,',
-    '    },',
-    '    (info) => {',
-    '      console.log(`🚀 Hono server running on http://localhost:${info.port}`);',
-    '    },',
-    '  );',
-    '}',
+    'serve(',
+    '  {',
+    '    fetch: app.fetch,',
+    '    port,',
+    '  },',
+    '  (info) => {',
+    '    console.log(`🚀 Hono server running on http://localhost:${info.port}`);',
+    '  },',
+    ');',
     '',
     'export { app };',
     'export default getRequestListener(app.fetch);',

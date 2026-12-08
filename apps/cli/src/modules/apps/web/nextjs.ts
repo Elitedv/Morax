@@ -4,7 +4,7 @@ import handleCancel from '../../../utils/isCancel.js';
 import { removeBunLockfiles } from '../../../utils/cleanBunLock.js';
 import fsPromises from 'fs/promises';
 import path from 'path';
-import { runInteractiveCommand } from '../../../utils/exec.js';
+import { runCommand, runInteractiveCommand } from '../../../utils/exec.js';
 
 export async function promptNextjs() {
   return await confirm({
@@ -13,7 +13,11 @@ export async function promptNextjs() {
   });
 }
 
-export async function setupNextjs(projectPath: string, isMonorepo = true) {
+export async function setupNextjs(
+  projectPath: string,
+  isMonorepo = true,
+  nonInteractive = false,
+) {
   const appsDir = isMonorepo
     ? path.join(projectPath, 'apps')
     : path.dirname(projectPath);
@@ -25,13 +29,23 @@ export async function setupNextjs(projectPath: string, isMonorepo = true) {
     await fsPromises.rm(webDir, { recursive: true, force: true });
   } catch {}
 
-  // 2. Run bunx create-next-app@latest interactively!
-  console.log(pc.cyan('\nStarting interactive Next.js application setup...'));
-  await runInteractiveCommand(
-    'bunx',
-    ['create-next-app@latest', targetName],
-    appsDir,
-  );
+  // 2. Run bunx create-next-app@latest (non-interactive when flags are used)
+  if (nonInteractive) {
+    console.log(
+      pc.cyan('\nScaffolding Next.js application (non-interactive)...'),
+    );
+    await runCommand(`bunx create-next-app@latest ${targetName} --yes`, {
+      cwd: appsDir,
+      silent: true,
+    });
+  } else {
+    console.log(pc.cyan('\nStarting interactive Next.js application setup...'));
+    await runInteractiveCommand(
+      'bunx',
+      ['create-next-app@latest', targetName],
+      appsDir,
+    );
+  }
 
   // Clean up any stray bun lockfiles
   await removeBunLockfiles(webDir, projectPath);

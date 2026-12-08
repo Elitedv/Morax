@@ -16,8 +16,8 @@ export const SharedUiContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
-          Shared UI Package (`@workspace/ui` / `@repo/ui`)
+        <h2 className="text-2xl font-normal text-white tracking-tight">
+          Shared UI Package (`@workspace/ui` / `@packages/ui`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
           The shared UI package provides accessible, customizable components
@@ -31,7 +31,7 @@ export const SharedUiContent = () => {
         id="architecture"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Package Layout
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -64,7 +64,7 @@ export const SharedUiContent = () => {
         id="components"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Creating UI Primitives with CVA
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -109,7 +109,7 @@ export const buttonVariants = cva(
         id="importing-apps"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Importing into Applications
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -132,7 +132,7 @@ export const buttonVariants = cva(
         id="zero-build"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Zero-Build Symlinks
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

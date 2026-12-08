@@ -1,5 +1,11 @@
-export function renderExpressNodeTemplate(hasDb: boolean): string {
-  const dbImport = hasDb ? ["import { db, users } from '@repo/db';"] : [];
+import type { ServerRuntime } from '../../../types.js';
+
+export function renderExpressTemplate(
+  hasDb: boolean,
+  runtime: ServerRuntime = 'node',
+): string {
+  const runtimeLabel = runtime === 'bun' ? 'Bun' : 'Node.js';
+  const dbImport = hasDb ? ["import { db, users } from '@packages/db';"] : [];
   const userRoute = hasDb
     ? [
         '// Example endpoint querying shared database package (Drizzle ORM)',
@@ -28,7 +34,7 @@ export function renderExpressNodeTemplate(hasDb: boolean): string {
     '',
     'const app = express();',
     'if (!process.env.PORT) {',
-    "  throw new Error('PORT environment variable is required');",
+    "  throw new Error('Missing required environment variable: PORT');",
     '}',
     'const port = Number(process.env.PORT);',
     '',
@@ -39,7 +45,7 @@ export function renderExpressNodeTemplate(hasDb: boolean): string {
     '// Root route',
     "app.get('/', (req, res) => {",
     '  res.json({',
-    "    message: 'Welcome to the Morax Express API (Node.js)!',",
+    `    message: 'Welcome to the Morax Express API (${runtimeLabel})!',`,
     "    status: 'healthy',",
     '  });',
     '});',
@@ -54,11 +60,9 @@ export function renderExpressNodeTemplate(hasDb: boolean): string {
     '',
     ...userRoute,
     '',
-    "if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {",
-    '  app.listen(port, () => {',
-    '    console.log(`🚀 Express server running on http://localhost:${port}`);',
-    '  });',
-    '}',
+    'app.listen(port, () => {',
+    '  console.log(`🚀 Express server running on http://localhost:${port}`);',
+    '});',
     '',
     'export default app;',
     '',

@@ -16,7 +16,7 @@ export const NextjsContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Next.js in Morax
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -35,7 +35,7 @@ export const NextjsContent = () => {
         id="directory-layout"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Application Layout
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -66,7 +66,7 @@ export const NextjsContent = () => {
         id="consuming-packages"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Consuming Shared Packages
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -112,7 +112,7 @@ export default function Page() {
         id="server-and-client"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Server & Client Boundaries
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -131,7 +131,7 @@ export default function Page() {
         id="api-routes"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Route Handlers & Server Actions
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

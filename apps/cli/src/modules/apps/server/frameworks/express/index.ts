@@ -7,8 +7,7 @@ import {
   getExpressDevDependencies,
   getExpressScripts,
 } from './package.js';
-import { renderExpressNodeTemplate } from './templates/node.js';
-import { renderExpressBunTemplate } from './templates/bun.js';
+import { renderExpressTemplate } from './templates/node.js';
 
 export async function setupExpress(options: ServerSetupOptions) {
   const { projectPath, runtime, linter, orm } = options;
@@ -35,13 +34,13 @@ export async function setupExpress(options: ServerSetupOptions) {
   serverPkg.scripts = getExpressScripts(runtime, linter);
 
   serverPkg.devDependencies = {
-    '@config/typescript': 'workspace:*',
+    '@packages/typescript': 'workspace:*',
   };
 
   if (hasDb) {
     serverPkg.dependencies = {
       ...(serverPkg.dependencies || {}),
-      '@repo/db': 'workspace:*',
+      '@packages/db': 'workspace:*',
     };
   }
 
@@ -57,7 +56,7 @@ export async function setupExpress(options: ServerSetupOptions) {
 
   // 4. Create tsconfig.json extending the base shared config
   const tsconfigContent = {
-    extends: '@config/typescript/tsconfig.json',
+    extends: '@packages/typescript/tsconfig.json',
     compilerOptions: {
       rootDir: 'src',
       outDir: 'dist',
@@ -104,10 +103,7 @@ export async function setupExpress(options: ServerSetupOptions) {
   });
 
   // 7. Create src/index.ts with starter code
-  const indexTsContent =
-    runtime === 'bun'
-      ? renderExpressBunTemplate(hasDb)
-      : renderExpressNodeTemplate(hasDb);
+  const indexTsContent = renderExpressTemplate(hasDb, runtime);
 
   await fsPromises.writeFile(
     path.join(srcDir, 'index.ts'),

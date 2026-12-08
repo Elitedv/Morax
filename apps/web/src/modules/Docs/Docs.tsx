@@ -1,7 +1,6 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import DocsHeader from './components/DocsHeader';
 import DocsSidebar from './Sidebar/DocsSidebar';
 import DocsContent from './components/DocsContent';
@@ -17,11 +16,6 @@ interface DocsProps {
 export const Docs = ({ slug = 'installation' }: DocsProps) => {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const meta = getDocMeta(slug);
-  const [activeToc, setActiveToc] = useState(meta.toc[0]?.id || '');
-
-  useEffect(() => {
-    setActiveToc(meta.toc[0]?.id || '');
-  }, [slug, meta.toc]);
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col font-sans selection:bg-orange-500 selection:text-white">
@@ -64,12 +58,7 @@ export const Docs = ({ slug = 'installation' }: DocsProps) => {
         </main>
 
         {/* Right Table of Contents ("On this page") */}
-        <DocsTableOfContents
-          items={meta.toc}
-          activeId={activeToc}
-          onItemClick={(id) => setActiveToc(id)}
-          className="top-14"
-        />
+        <DocsTableOfContents items={meta.toc} className="top-14" />
       </div>
 
       {/* Global Footer */}

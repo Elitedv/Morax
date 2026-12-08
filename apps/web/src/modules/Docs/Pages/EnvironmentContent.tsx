@@ -5,9 +5,9 @@ import DocsCodeBlock from '../components/DocsCodeBlock';
 
 export const ENV_TOC = [
   { id: 'overview', label: 'Overview' },
-  { id: 'zod-schema', label: 'Zod Validation Schema' },
+  { id: 'per-app-files', label: 'Per-App & Package .env Files' },
+  { id: 'strict-validation', label: 'Strict Fail-Fast Validation' },
   { id: 'client-vs-server', label: 'Server vs. Client Safety' },
-  { id: 'usage', label: 'Usage Across Apps' },
 ];
 
 export const EnvironmentContent = () => {
@@ -15,52 +15,77 @@ export const EnvironmentContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
-          Environment Package (`@repo/env`)
+        <h2 className="text-2xl font-normal text-white tracking-tight">
+          Environment Management
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
-          Runtime environment mistakes are one of the most common causes of
-          production outages. Morax uses a dedicated{' '}
+          Morax keeps environment configuration deployment-native: each
+          deployable app and stateful package manages its own{' '}
           <code className="text-orange-400 font-mono text-xs bg-zinc-900 px-1.5 py-0.5 border border-zinc-800">
-            packages/env
+            .env
+          </code>
+          ,{' '}
+          <code className="text-orange-400 font-mono text-xs bg-zinc-900 px-1.5 py-0.5 border border-zinc-800">
+            .env.example
+          </code>
+          , and{' '}
+          <code className="text-orange-400 font-mono text-xs bg-zinc-900 px-1.5 py-0.5 border border-zinc-800">
+            .env.production
           </code>{' '}
-          powered by <strong className="text-white">Zod</strong> to parse,
-          validate, and autocomplete all environment variables across every app
-          in your workspace.
+          files instead of coupling all apps to a single root schema.
         </p>
       </section>
 
-      {/* Schema */}
+      {/* Per-App & Package .env Files */}
       <section
-        id="zod-schema"
+        id="per-app-files"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
-          Zod Validation Schema
+        <h2 className="text-2xl font-normal text-white tracking-tight">
+          Per-App &amp; Package .env Files
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
-          Variables are validated on server startup. If a variable is missing or
-          malformed, the process fails fast with a clear error:
+          Every workspace only stores and reads the variables it actually needs,
+          so deploying{' '}
+          <code className="text-orange-400 font-mono text-xs">apps/web</code> to
+          Vercel or Cloudflare never requires backend or Docker secrets:
         </p>
 
         <DocsCodeBlock
-          code={`// packages/env/src/index.ts
-import { z } from 'zod';
+          code={`apps/server/.env              # PORT=4000, DATABASE_URL, BETTER_AUTH_SECRET, ...
+apps/server/.env.production   # Production server variables (gitignored)
+apps/web/.env                 # NEXT_PUBLIC_API_URL / VITE_API_URL
+packages/db/.env              # DATABASE_URL / DB_FILE_NAME for Drizzle Kit
+packages/auth/.env            # BETTER_AUTH_SECRET, BETTER_AUTH_URL, CLIENT_URL
+docker/.env                   # POSTGRES_*, REDIS_PORT for Docker Compose`}
+          language="bash"
+          title="Workspace .env Layout"
+        />
+      </section>
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  DATABASE_URL: z.string().url(),
-  BETTER_AUTH_SECRET: z.string().min(16),
-  BETTER_AUTH_URL: z.string().url().default('http://localhost:3000'),
-  server: z.object({
-    PORT: z.coerce.number().default(4000),
-    CORS_ORIGIN: z.string().default('http://localhost:3000'),
-  }),
-});
+      {/* Strict Fail-Fast Validation */}
+      <section
+        id="strict-validation"
+        className="space-y-4 pt-4 border-t border-zinc-900/80"
+      >
+        <h2 className="text-2xl font-normal text-white tracking-tight">
+          Strict Fail-Fast Validation
+        </h2>
+        <p className="text-zinc-400 text-sm leading-relaxed">
+          Required variables never use silent fallback defaults (like{' '}
+          <code className="text-orange-400 font-mono text-xs">
+            process.env.API_KEY || &apos;default&apos;
+          </code>
+          ). Missing variables throw immediately at startup:
+        </p>
 
-export const env = envSchema.parse(process.env);`}
+        <DocsCodeBlock
+          code={`const apiKey = process.env.API_KEY;
+if (!apiKey) {
+  throw new Error('Missing required environment variable: API_KEY');
+}`}
           language="typescript"
-          title="packages/env/src/index.ts"
+          title="Fail-Fast Pattern"
         />
       </section>
 
@@ -69,37 +94,28 @@ export const env = envSchema.parse(process.env);`}
         id="client-vs-server"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Server vs. Client Safety
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
-          Secret keys (such as database credentials and auth secrets) are
-          restricted to server-side bundles and prevented from accidentally
-          leaking into public client bundles.
+          Server secrets (database credentials, auth secrets) stay inside{' '}
+          <code className="text-orange-400 font-mono text-xs">apps/server</code>{' '}
+          and backend packages, while only public browser variables use{' '}
+          <code className="text-orange-400 font-mono text-xs">
+            NEXT_PUBLIC_
+          </code>{' '}
+          or <code className="text-orange-400 font-mono text-xs">VITE_</code>{' '}
+          prefixes. Root{' '}
+          <code className="text-orange-400 font-mono text-xs">.gitignore</code>{' '}
+          ignores{' '}
+          <code className="text-orange-400 font-mono text-xs">.env</code> and{' '}
+          <code className="text-orange-400 font-mono text-xs">.env.*</code>{' '}
+          while keeping{' '}
+          <code className="text-orange-400 font-mono text-xs">
+            !.env.example
+          </code>{' '}
+          tracked.
         </p>
-      </section>
-
-      {/* Usage */}
-      <section
-        id="usage"
-        className="space-y-4 pt-4 border-t border-zinc-900/80"
-      >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
-          Usage Across Workspace Apps
-        </h2>
-        <p className="text-zinc-400 text-sm leading-relaxed">
-          Import <code className="text-orange-400 font-mono text-xs">env</code>{' '}
-          anywhere with instant type safety and editor autocomplete:
-        </p>
-
-        <DocsCodeBlock
-          code={`import { env } from '@repo/env';
-
-console.log(env.server.PORT); // Typed as number
-console.log(env.DATABASE_URL); // Typed as string`}
-          language="typescript"
-          title="Consuming Env"
-        />
       </section>
     </div>
   );

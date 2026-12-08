@@ -5,6 +5,9 @@ import { notFound, redirect } from 'next/navigation';
 const VALID_SLUGS = [
   'introduction',
   'comparison',
+  'skills',
+  'upgrade-skill',
+  'mcp',
   'installation',
   'basic-usage',
   'nextjs',

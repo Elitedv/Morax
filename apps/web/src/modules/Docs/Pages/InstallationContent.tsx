@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Terminal, Cpu } from 'lucide-react';
 import DocsCodeBlock from '../components/DocsCodeBlock';
+import { CommandBox } from '@/components/command-box';
 
 export const INSTALLATION_TOC = [
   { id: 'prerequisites', label: 'Prerequisites' },
@@ -18,7 +19,7 @@ export const InstallationContent = () => {
     <div className="space-y-12">
       {/* Prerequisites */}
       <section id="prerequisites" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Prerequisites
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -49,17 +50,24 @@ export const InstallationContent = () => {
         id="quick-command"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Quick Start (No Install Needed)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
           You don’t need to install anything globally. You can run Morax
           directly using your preferred runner:
         </p>
-        <DocsCodeBlock
-          code="npm create morax@latest"
-          language="bash"
-          title="npm"
+        <CommandBox
+          className="dark"
+          defaultPackageManager="pnpm"
+          packageManagers={['pnpm', 'npm', 'bun', 'yarn']}
+          showPrompt
+          commands={{
+            pnpm: { runner: 'pnpm', command: 'pnpm create morax@latest' },
+            npm: { runner: 'npm', command: 'npm create morax@latest' },
+            bun: { runner: 'bun', command: 'bun create morax@latest' },
+            yarn: { runner: 'yarn', command: 'yarn create morax' },
+          }}
         />
       </section>
 
@@ -68,7 +76,7 @@ export const InstallationContent = () => {
         id="package-managers"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Run with Different Package Managers
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -116,7 +124,7 @@ export const InstallationContent = () => {
         id="global-install"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Global CLI Installation (Optional)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -126,10 +134,17 @@ export const InstallationContent = () => {
           </code>{' '}
           command available globally in your terminal:
         </p>
-        <DocsCodeBlock
-          code={`# Install globally via pnpm\npnpm add -g create-morax\n\n# Or via npm\nnpm install -g create-morax\n\n# Run anytime with\nmorax`}
-          language="bash"
-          title="Global Install"
+        <CommandBox
+          className="dark"
+          defaultPackageManager="pnpm"
+          packageManagers={['pnpm', 'npm', 'bun', 'yarn']}
+          showPrompt
+          commands={{
+            pnpm: { runner: 'pnpm', command: 'pnpm add -g create-morax' },
+            npm: { runner: 'npm', command: 'npm install -g create-morax' },
+            bun: { runner: 'bun', command: 'bun add -g create-morax' },
+            yarn: { runner: 'yarn', command: 'yarn global add create-morax' },
+          }}
         />
       </section>
 
@@ -138,7 +153,7 @@ export const InstallationContent = () => {
         id="next-steps"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Ready to Scaffolding
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

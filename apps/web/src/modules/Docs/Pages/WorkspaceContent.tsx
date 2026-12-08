@@ -16,7 +16,7 @@ export const WorkspaceContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Workspace Management & Filtering
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -31,7 +31,7 @@ export const WorkspaceContent = () => {
         id="workspace-yaml"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           pnpm-workspace.yaml
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -53,7 +53,7 @@ export const WorkspaceContent = () => {
         id="filtering"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Filtering Commands (`--filter`)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -83,7 +83,7 @@ pnpm --filter @workspace/ui... build`}
         id="adding-dependencies"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Adding Dependencies
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -107,7 +107,7 @@ pnpm --filter @workspace/ui add -D tailwindcss`}
         id="parallel-scripts"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Parallel Script Execution
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

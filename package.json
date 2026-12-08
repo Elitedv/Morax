@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
+    "build:cli": "pnpm --filter create-morax build",
     "start": "pnpm --filter web start",
     "prepare": "husky",
     "format": "prettier --write .",

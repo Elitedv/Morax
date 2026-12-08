@@ -1,5 +1,5 @@
 export function renderHonoBunTemplate(hasDb: boolean): string {
-  const dbImport = hasDb ? ["import { db, users } from '@repo/db';"] : [];
+  const dbImport = hasDb ? ["import { db, users } from '@packages/db';"] : [];
   const userRoute = hasDb
     ? [
         '// Example endpoint querying shared database package (Drizzle ORM)',
@@ -28,7 +28,7 @@ export function renderHonoBunTemplate(hasDb: boolean): string {
     '',
     'const app = new Hono();',
     'if (!process.env.PORT) {',
-    "  throw new Error('PORT environment variable is required');",
+    "  throw new Error('Missing required environment variable: PORT');",
     '}',
     'const port = Number(process.env.PORT);',
     '',

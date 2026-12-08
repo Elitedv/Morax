@@ -16,6 +16,7 @@ export interface DocsNavItem {
     | 'key'
     | 'bot'
     | 'terminal'
+    | 'circle-fading-arrow-up'
     | 'container';
   badge?: string;
   children?: DocsNavItem[];
@@ -54,6 +55,27 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
         href: '/docs/basic-usage',
         icon: 'sliders',
       },
+      {
+        id: 'upgrade-skill',
+        title: 'Essential Upgrades',
+        href: '/docs/upgrade-skill',
+        icon: 'circle-fading-arrow-up',
+        badge: 'NEW',
+      },
+      {
+        id: 'skills',
+        title: 'Skill',
+        href: '/docs/skills',
+        icon: 'bot',
+        badge: 'NEW',
+      },
+      {
+        id: 'mcp',
+        title: 'MCP',
+        href: '/docs/mcp',
+        icon: 'terminal',
+        badge: 'NEW',
+      },
     ],
   },
   {
@@ -80,27 +102,6 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
           },
         ],
       },
-      {
-        id: 'api-layer',
-        title: 'API Layer',
-        icon: 'layers',
-        children: [
-          {
-            id: 'trpc',
-            title: 'tRPC',
-            href: '/docs/trpc',
-            icon: 'terminal',
-            badge: 'COMING SOON',
-          },
-          {
-            id: 'orpc',
-            title: 'oRPC',
-            href: '/docs/orpc',
-            icon: 'terminal',
-            badge: 'COMING SOON',
-          },
-        ],
-      },
     ],
   },
   {
@@ -111,7 +112,7 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
         title: 'Shared UI',
         href: '/docs/shared-ui',
         icon: 'palette',
-        badge: 'COMING SOON',
+        badge: 'NEW',
       },
       {
         id: 'database',
@@ -158,7 +159,6 @@ export const DOCS_NAV_CONFIG: DocsNavSection[] = [
         title: 'Skills & Rules',
         href: '/docs/ai-skills',
         icon: 'bot',
-        badge: 'NEW',
       },
     ],
   },

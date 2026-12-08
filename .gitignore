@@ -1,4 +1,5 @@
 .DS_Store
 node_modules/
 .npmrc
-.agents
+
+.agents/skills/anti-slop-ui

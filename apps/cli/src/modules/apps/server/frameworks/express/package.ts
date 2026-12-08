@@ -21,8 +21,8 @@ export function getExpressScripts(runtime: ServerRuntime, linter?: string) {
   const scripts: Record<string, string> = {
     dev:
       runtime === 'bun'
-        ? 'cd ../.. && bun --watch apps/server/src/index.ts'
-        : 'tsx watch src/index.ts',
+        ? 'cd ../.. && bun --watch --env-file=apps/server/.env apps/server/src/index.ts'
+        : 'tsx watch --env-file=.env src/index.ts',
     build: 'tsdown',
     start: runtime === 'bun' ? 'bun dist/index.js' : 'node dist/index.js',
     check: 'tsc --noEmit',

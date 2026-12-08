@@ -1,10 +1,10 @@
-import { confirm } from '@clack/prompts';
+import { confirm, text } from '@clack/prompts';
 import pc from 'picocolors';
 import handleCancel from '../../../utils/isCancel.js';
 import { removeBunLockfiles } from '../../../utils/cleanBunLock.js';
 import fsPromises from 'fs/promises';
 import path from 'path';
-import { runInteractiveCommand } from '../../../utils/exec.js';
+import { runCommand, runInteractiveCommand } from '../../../utils/exec.js';
 
 export async function promptShadcn() {
   return await confirm({
@@ -14,24 +14,85 @@ export async function promptShadcn() {
   });
 }
 
-export async function setupShadcn(projectPath: string, isMonorepo = true) {
+/**
+ * Prompts for an optional custom shadcn UI preset code and runs
+ * `bunx shadcn@latest init` for the specified template ('vite' | 'next').
+ */
+export async function initShadcnInteractive(
+  targetDir: string,
+  template: 'vite' | 'next',
+  options?: { nonInteractive?: boolean; presetCode?: string },
+) {
+  if (options?.nonInteractive) {
+    const args = ['shadcn@latest', 'init', '--template', template];
+    if (options.presetCode) {
+      args.push('--preset', options.presetCode);
+    } else {
+      args.push('--defaults');
+    }
+    args.push('--yes');
+    console.log(pc.cyan('\nInitializing shadcn UI (non-interactive)...'));
+    await runCommand(`bunx ${args.join(' ')}`, {
+      cwd: targetDir,
+      silent: true,
+    });
+    return;
+  }
+
+  const hasPreset = await confirm({
+    message: 'Do you have a custom shadcn UI preset code?',
+    initialValue: false,
+  });
+  handleCancel(hasPreset);
+
+  let presetCode = '';
+  if (hasPreset) {
+    const enteredPreset = await text({
+      message: 'Enter your custom shadcn UI preset code:',
+      placeholder: 'e.g. 123456',
+      validate: (val) => {
+        if (!val || !val.trim()) return 'Preset code cannot be empty';
+        return;
+      },
+    });
+    handleCancel(enteredPreset);
+    presetCode = (enteredPreset as string).trim();
+  }
+
+  const args = ['shadcn@latest', 'init'];
+  if (presetCode) {
+    args.push('--preset', presetCode);
+  }
+  args.push('--template', template);
+
+  console.log(pc.cyan('\nStarting interactive shadcn UI initialization...'));
+  await runInteractiveCommand('bunx', args, targetDir);
+}
+
+export async function setupShadcn(
+  projectPath: string,
+  isMonorepo = true,
+  options?: { nonInteractive?: boolean; presetCode?: string },
+) {
   const webDir = isMonorepo
     ? path.join(projectPath, 'apps', 'web')
     : projectPath;
 
-  // Run bunx shadcn@latest init --template next interactively!
-  console.log(pc.cyan('\nStarting interactive shadcn UI initialization...'));
-  await runInteractiveCommand(
-    'bunx',
-    ['shadcn@latest', 'init', '--template', 'next'],
-    webDir,
-  );
+  await initShadcnInteractive(webDir, 'next', options);
 
   // Clean up any stray bun lockfiles
   await removeBunLockfiles(webDir, projectPath);
 }
 
-export async function runShadcnSetup(projectPath: string, isMonorepo = true) {
+export async function runShadcnSetup(
+  projectPath: string,
+  isMonorepo = true,
+  options?: {
+    nonInteractive?: boolean;
+    enabled?: boolean;
+    presetCode?: string;
+  },
+) {
   // Ensure the Next.js frontend actually exists
   const webDir = isMonorepo
     ? path.join(projectPath, 'apps', 'web')
@@ -43,13 +104,21 @@ export async function runShadcnSetup(projectPath: string, isMonorepo = true) {
     return;
   }
 
-  const shadcnPrompt = await promptShadcn();
+  let shouldRun: boolean;
+  if (options?.nonInteractive) {
+    shouldRun = options.enabled ?? true;
+  } else {
+    const shadcnPrompt = await promptShadcn();
+    handleCancel(shadcnPrompt);
+    shouldRun = Boolean(shadcnPrompt);
+  }
 
-  handleCancel(shadcnPrompt);
-
-  if (shadcnPrompt) {
+  if (shouldRun) {
     try {
-      await setupShadcn(projectPath, isMonorepo);
+      await setupShadcn(projectPath, isMonorepo, {
+        nonInteractive: options?.nonInteractive,
+        presetCode: options?.presetCode,
+      });
       console.log(
         pc.green(
           isMonorepo

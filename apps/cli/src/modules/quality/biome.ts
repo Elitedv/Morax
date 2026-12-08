@@ -36,7 +36,12 @@ export async function setupBiome(projectPath: string, options: BiomeOptions) {
     linter: {
       enabled: options.linter,
       rules: {
-        preset: 'recommended',
+        recommended: true,
+      },
+    },
+    css: {
+      parser: {
+        tailwindDirectives: true,
       },
     },
   };

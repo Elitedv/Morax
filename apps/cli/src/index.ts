@@ -3,17 +3,48 @@ process.env.NODE_OPTIONS =
   `${process.env.NODE_OPTIONS || ''} --no-deprecation`.trim();
 process.env.NODE_NO_WARNINGS = '1';
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import pc from 'picocolors';
+import {
+  formatCliHelp,
+  parseCliFlags,
+  resolveFlagGuardrails,
+} from './core/flags.js';
 import { runWorkspaceScaffolder } from './core/runner.js';
 
+function getCliVersion(): string {
+  try {
+    const dir = path.dirname(fileURLToPath(import.meta.url));
+    const pkgPath = path.resolve(dir, '../package.json');
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    return pkg.version || '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
+
 async function main() {
-  const isReactOnly =
-    process.argv.includes('--react') || process.argv.includes('-r');
-  const isNextOnly =
-    process.argv.includes('--nextjs') ||
-    process.argv.includes('--next') ||
-    process.argv.includes('-n');
-  await runWorkspaceScaffolder({ react: isReactOnly, next: isNextOnly });
+  const raw = parseCliFlags(process.argv.slice(2));
+
+  if (raw.help) {
+    console.log(formatCliHelp());
+    return;
+  }
+
+  if (raw.version) {
+    console.log(getCliVersion());
+    return;
+  }
+
+  const flags = resolveFlagGuardrails(raw);
+
+  await runWorkspaceScaffolder({
+    react: raw.react,
+    next: raw.next,
+    flags,
+  });
 }
 
 main().catch((err) => {

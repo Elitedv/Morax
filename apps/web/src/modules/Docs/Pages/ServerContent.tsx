@@ -17,7 +17,7 @@ export const ServerContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Backend API Server (`apps/server`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
@@ -61,7 +61,7 @@ export const ServerContent = () => {
         id="hono-server"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           1. Hono Backend Architecture
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -74,7 +74,7 @@ export const ServerContent = () => {
 
         <DocsCodeBlock
           code={`// apps/server/src/index.ts (Hono)
-import { env } from '@repo/env';
+import { env } from '@packages/env';
 import { Hono } from 'hono';
 import { serve, getRequestListener } from '@hono/node-server';
 import { cors } from 'hono/cors';
@@ -118,7 +118,7 @@ export default getRequestListener(app.fetch);`}
         id="express-server"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           2. Express Backend Architecture
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -130,7 +130,7 @@ export default getRequestListener(app.fetch);`}
           code={`// apps/server/src/index.ts (Express)
 import express from 'express';
 import cors from 'cors';
-import { env } from '@repo/env';
+import { env } from '@packages/env';
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -171,13 +171,15 @@ export default app;`}
         id="shared-middleware"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           CORS & Environment Integration
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
           Both frameworks share the centralized Zod environment package from{' '}
-          <code className="text-orange-400 font-mono text-xs">@repo/env</code>.
-          Ports, CORS origins, and API keys are strictly typed and verified
+          <code className="text-orange-400 font-mono text-xs">
+            @packages/env
+          </code>
+          . Ports, CORS origins, and API keys are strictly typed and verified
           before the server starts.
         </p>
       </section>
@@ -187,17 +189,20 @@ export default app;`}
         id="database-access"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Shared Database Access (Drizzle ORM)
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
           Whether you run Hono or Express, database queries use the exact same
           shared client from{' '}
-          <code className="text-orange-400 font-mono text-xs">@repo/db</code>:
+          <code className="text-orange-400 font-mono text-xs">
+            @packages/db
+          </code>
+          :
         </p>
 
         <DocsCodeBlock
-          code={`import { db, users } from '@repo/db';
+          code={`import { db, users } from '@packages/db';
 
 // Inside Hono:
 app.get('/api/v1/users', async (c) => {
@@ -220,7 +225,7 @@ app.get('/api/v1/users', async (req, res) => {
         id="deployment-targets"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Deployment Options
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

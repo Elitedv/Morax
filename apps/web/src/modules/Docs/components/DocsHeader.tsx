@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 'use client';
 
 import React from 'react';
@@ -7,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useMoraxVersion } from '@/hooks/moraxVersion';
+import { NavbarBrand } from '@/Shared/Navbar';
 
 interface DocsHeaderProps {
   isSidebarOpen: boolean;
@@ -49,19 +49,7 @@ export const DocsHeader = ({
       <div className="w-full flex items-stretch h-12">
         {/* Left Brand Area (Aligned with sidebar width and border-r) */}
         <div className="w-64 xl:w-72 shrink-0 border-r border-zinc-900 flex items-center justify-between px-5 bg-black">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            {/* Morax Favicon Logo */}
-            <div className="size-6 rounded flex items-center justify-center bg-zinc-900 border border-zinc-800 transition-colors">
-              <img
-                src="/favicon/favicon.svg"
-                alt="Morax"
-                className="w-4 h-4 object-contain"
-              />
-            </div>
-            <span className="font-mono font-bold tracking-wider text-sm text-white group-hover:text-orange-500 transition-colors">
-              MORAX.
-            </span>
-          </Link>
+          <NavbarBrand href="/" />
 
           {/* Mobile hamburger menu toggle */}
           <button

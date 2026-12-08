@@ -116,7 +116,7 @@ export async function setupDrizzle(
         ? `PostgreSQL (Neon ${neonMode === 'pool' ? 'Pool' : 'Serverless'})`
         : 'PostgreSQL (Docker)';
 
-  dbPkg.name = '@repo/db';
+  dbPkg.name = '@packages/db';
   dbPkg.version = '1.0.0';
   dbPkg.description = `Shared Drizzle ORM database layer (${providerLabel})`;
   dbPkg.private = true;
@@ -134,7 +134,8 @@ export async function setupDrizzle(
     },
   };
   dbPkg.scripts = {
-    build: 'tsc',
+    build: 'tsdown',
+    check: 'tsc --noEmit',
     'db:generate': 'drizzle-kit generate',
     'db:migrate': 'drizzle-kit migrate',
     'db:push': 'drizzle-kit push',
@@ -149,7 +150,7 @@ export async function setupDrizzle(
   }
 
   dbPkg.devDependencies = {
-    '@config/typescript': 'workspace:*',
+    '@packages/typescript': 'workspace:*',
   };
 
   // Remove defaults that are not needed
@@ -165,7 +166,7 @@ export async function setupDrizzle(
 
   // 4. Create tsconfig.json matching rootDir: . and node types for drizzle.config.ts
   const tsconfigContent = {
-    extends: '@config/typescript/tsconfig.json',
+    extends: '@packages/typescript/tsconfig.json',
     compilerOptions: {
       rootDir: '.',
       outDir: 'dist',
@@ -178,6 +179,26 @@ export async function setupDrizzle(
   await fsPromises.writeFile(
     path.join(dbDir, 'tsconfig.json'),
     JSON.stringify(tsconfigContent, null, 2),
+    'utf8',
+  );
+
+  // Create tsdown.config.ts for fast Rolldown-powered builds
+  const tsdownConfigContent = [
+    "import { defineConfig } from 'tsdown';",
+    '',
+    'export default defineConfig({',
+    "  entry: ['./src/index.ts', './src/client.ts', './src/schema/index.ts'],",
+    "  format: 'esm',",
+    "  platform: 'node',",
+    '  dts: true,',
+    '  clean: true,',
+    '});',
+    '',
+  ].join('\n');
+
+  await fsPromises.writeFile(
+    path.join(dbDir, 'tsdown.config.ts'),
+    tsdownConfigContent,
     'utf8',
   );
 
@@ -204,7 +225,7 @@ export async function setupDrizzle(
   }
 
   await runCommand(
-    'pnpm add -D drizzle-kit@rc @types/node tsx typescript@latest',
+    'pnpm add -D drizzle-kit@rc @types/node tsdown tsx typescript@latest',
     {
       cwd: dbDir,
       silent: true,
@@ -226,7 +247,7 @@ export async function setupDrizzle(
     "config({ path: path.join(packageDir, '.env'), override: true });",
     '',
     `if (!process.env.${envVar}) {`,
-    `  throw new Error('${envVar} environment variable is required');`,
+    `  throw new Error('Missing required environment variable: ${envVar}');`,
     '}',
     '',
     'export default defineConfig({',
@@ -311,7 +332,7 @@ export async function setupDrizzle(
       "config({ path: path.join(packageRoot, '.env'), override: true });",
       '',
       'if (!process.env.DB_FILE_NAME) {',
-      "  throw new Error('DB_FILE_NAME environment variable is required');",
+      "  throw new Error('Missing required environment variable: DB_FILE_NAME');",
       '}',
       '',
       'export const client = createClient({ url: process.env.DB_FILE_NAME });',
@@ -337,7 +358,7 @@ export async function setupDrizzle(
         "config({ path: path.join(packageRoot, '.env'), override: true });",
         '',
         'if (!process.env.DATABASE_URL) {',
-        "  throw new Error('DATABASE_URL environment variable is required');",
+        "  throw new Error('Missing required environment variable: DATABASE_URL');",
         '}',
         '',
         'export const pool = new Pool({',
@@ -365,7 +386,7 @@ export async function setupDrizzle(
         "config({ path: path.join(packageRoot, '.env'), override: true });",
         '',
         'if (!process.env.DATABASE_URL) {',
-        "  throw new Error('DATABASE_URL environment variable is required');",
+        "  throw new Error('Missing required environment variable: DATABASE_URL');",
         '}',
         '',
         'export const sql = neon(process.env.DATABASE_URL);',
@@ -518,25 +539,25 @@ export async function setupDrizzle(
   let dockerDocs = '';
   if (dialect === 'postgresql' && postgresProvider === 'docker') {
     dockerDocs = [
-      '- `pnpm docker:db` — Start local PostgreSQL Docker container (run from workspace root).',
-      '- `pnpm docker:down` — Stop Docker infrastructure (run from workspace root).',
+      '- `pnpm docker:db` â€” Start local PostgreSQL Docker container (run from workspace root).',
+      '- `pnpm docker:down` â€” Stop Docker infrastructure (run from workspace root).',
     ].join('\n');
   }
 
   const readmeContent = [
-    '# @repo/db',
+    '# @packages/db',
     '',
     `Shared database layer powered by **Drizzle ORM (${providerLabel})**.`,
     '',
     '## Available Scripts',
     '',
     dockerDocs,
-    '- `pnpm db:generate` — Generate SQL migrations based on schema changes.',
-    '- `pnpm db:push` — Push schema directly to the database without generating migrations.',
-    '- `pnpm db:migrate` — Apply generated migrations to the database.',
-    '- `pnpm db:seed` — Seed starter database records.',
-    '- `pnpm db:studio` — Open Drizzle Studio visual browser for inspecting and editing data.',
-    '- `pnpm db:check` — Check migration history and verify consistency.',
+    '- `pnpm db:generate` â€” Generate SQL migrations based on schema changes.',
+    '- `pnpm db:push` â€” Push schema directly to the database without generating migrations.',
+    '- `pnpm db:migrate` â€” Apply generated migrations to the database.',
+    '- `pnpm db:seed` â€” Seed starter database records.',
+    '- `pnpm db:studio` â€” Open Drizzle Studio visual browser for inspecting and editing data.',
+    '- `pnpm db:check` â€” Check migration history and verify consistency.',
     '',
   ]
     .filter(Boolean)

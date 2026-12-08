@@ -16,8 +16,8 @@ export const AuthenticationContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
-          Authentication Package (`@repo/auth`)
+        <h2 className="text-2xl font-normal text-white tracking-tight">
+          Authentication Package (`@packages/auth`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
           Morax provides complete authentication out-of-the-box using{' '}
@@ -32,7 +32,7 @@ export const AuthenticationContent = () => {
         id="configuration"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Better Auth Setup
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -47,8 +47,8 @@ export const AuthenticationContent = () => {
           code={`// packages/auth/src/index.ts
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { db } from '@repo/db';
-import { env } from '@repo/env';
+import { db } from '@packages/db';
+import { env } from '@packages/env';
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -70,7 +70,7 @@ export const auth = betterAuth({
         id="node-handler"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Mounting Auth Endpoints
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -80,7 +80,7 @@ export const auth = betterAuth({
 
         <DocsCodeBlock
           code={`// Inside your server or Next.js route handler
-import { auth } from '@repo/auth';
+import { auth } from '@packages/auth';
 import { toNodeHandler } from 'better-auth/node';
 
 // All auth routes (/api/auth/*) handled automatically
@@ -95,7 +95,7 @@ app.all('/api/auth/*', toNodeHandler(auth));`}
         id="client-sessions"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Client Authentication
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -129,7 +129,7 @@ export function UserProfile() {
         id="protected-routes"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Route Protection
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">

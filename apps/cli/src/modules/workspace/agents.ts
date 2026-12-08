@@ -17,11 +17,10 @@ export interface AgentDocsOptions {
   webFramework?: 'nextjs' | 'react' | 'skip';
   linter?: string;
   formatter?: string;
-  hasEnv?: boolean;
   hasAuth?: boolean;
 }
 
-export function generateClaudeMd(options: AgentDocsOptions): string {
+export function generateAgentsMd(options: AgentDocsOptions): string {
   const {
     projectName,
     hasServer,
@@ -37,7 +36,6 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
     webFramework,
     linter,
     formatter,
-    hasEnv,
     hasAuth,
   } = options;
 
@@ -59,12 +57,7 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
   }
   if (hasAuth) {
     stack.push(
-      '- **Authentication**: Better Auth with Drizzle adapter in `@repo/auth`',
-    );
-  }
-  if (hasEnv) {
-    stack.push(
-      '- **Environment Validation**: Type-safe `@repo/env` with Zod validation',
+      '- **Authentication**: Better Auth with Drizzle adapter in `@packages/auth`',
     );
   }
   if (hasDocker) {
@@ -96,19 +89,13 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
     'pnpm format             # Format codebase files',
   ];
 
-  if (hasEnv) {
-    commands.push(
-      'pnpm --filter @repo/env check # Validate all environment variables',
-    );
-  }
-
   if (hasDocker) {
     if (hasDockerScripts) {
       commands.push(
         '',
         '# Docker Infrastructure (Runner script)',
-        './scripts/command.sh infra-up          # Start Docker infrastructure services',
-        './scripts/command.sh infra-down        # Stop Docker infrastructure services',
+        './scripts/docker.sh infra-up          # Start Docker infrastructure services',
+        './scripts/docker.sh infra-down        # Stop Docker infrastructure services',
       );
     } else {
       commands.push(
@@ -124,18 +111,18 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
     commands.push(
       '',
       '# Database (Drizzle ORM)',
-      'pnpm --filter @repo/db db:push      # Push schema directly to database',
-      'pnpm --filter @repo/db db:studio    # Launch visual Drizzle Studio GUI',
-      'pnpm --filter @repo/db db:generate  # Generate migration SQL files',
+      'pnpm --filter @packages/db db:push      # Push schema directly to database',
+      'pnpm --filter @packages/db db:studio    # Launch visual Drizzle Studio GUI',
+      'pnpm --filter @packages/db db:generate  # Generate migration SQL files',
     );
   }
 
   commands.push('```');
 
   return [
-    `# CLAUDE.md — Agent & Assistant Guide for ${projectName}`,
+    `# AGENTS.md — AI Agent & Assistant Guide for ${projectName}`,
     '',
-    'This file provides guidelines and architectural context for Claude Code and AI assistants working in this repository.',
+    'This document defines behavior rules, code conventions, and system architecture for AI agents (Cursor, Antigravity, Windsurf, Copilot, Codex, Claude) modifying this repository.',
     '',
     '## Technology Stack',
     ...stack,
@@ -156,22 +143,16 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
       : []),
     ...(hasAuth
       ? [
-          '│   ├── auth/               # Shared Better Auth server configuration (@repo/auth)',
+          '│   ├── auth/               # Shared Better Auth server configuration (@packages/auth)',
         ]
       : []),
-    ...(hasEnv
-      ? [
-          '│   ├── env/                # Type-safe environment schemas (@repo/env)',
-        ]
-      : []),
-    '│   └── typescript/         # Shared TypeScript configs (@config/typescript)',
+    '│   └── typescript/         # Shared TypeScript configs (@packages/typescript)',
     ...(hasDocker
       ? ['├── docker/                 # docker-compose.yml configuration']
       : []),
     ...(hasDockerScripts
       ? ['├── scripts/                # Helper scripts (docker.sh, docker.js)']
       : []),
-    '├── .env                    # Monorepo single source of truth for secrets',
     '└── package.json            # Root workspace orchestrator',
     '```',
     '',
@@ -179,20 +160,24 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
     ...commands,
     '',
     '## Core Architecture & Conventions',
-    '1. **Type-Safe Environment Variables**:',
-    ...(hasEnv
-      ? [
-          '   - Never read `process.env` directly in server or database code.',
-          '   - Use `@repo/env` namespace accessors: `env.server.PORT`, `env.db.DATABASE_URL`, `env.docker.*`.',
-          "   - In frontend React/Vite, use `import { env } from '@repo/env/web'` or static `import.meta.env.*`.",
-        ]
-      : ['   - All infrastructure credentials live in the root `.env` file.']),
+    '1. **Environment Variables**:',
+    '   - Each app and package manages its own `.env`, `.env.example`, and `.env.production` files.',
+    '   - Read environment variables via standard `process.env` (or `import.meta.env` in Vite).',
+    "   - **Never provide fallback defaults** for required environment variables (e.g. `process.env.API_KEY || 'default'` is strictly prohibited).",
+    '   - **Always throw explicit runtime errors** immediately if a required variable is missing:',
+    '     ```typescript',
+    '     const apiKey = process.env.API_KEY;',
+    '     if (!apiKey) {',
+    "       throw new Error('Missing required environment variable: API_KEY');",
+    '     }',
+    '     ```',
+    '   - **Server vs Client**: Never expose server secrets to client-side code (`NEXT_PUBLIC_` / `VITE_` only for public variables).',
     ...(hasDb
       ? [
           '2. **Database & Schema Rules**:',
           '   - All Drizzle schemas are defined in `packages/db/src/schema/`.',
           '   - Export tables and inferred types (`User`, `NewUser`) from `schema/index.ts`.',
-          '   - Run `pnpm --filter @repo/db db:push` during prototyping or `db:generate` for migration files.',
+          '   - Run `pnpm --filter @packages/db db:push` during prototyping or `db:generate` for migration files.',
         ]
       : []),
     ...(hasServer
@@ -205,21 +190,7 @@ export function generateClaudeMd(options: AgentDocsOptions): string {
       : []),
     '4. **TypeScript & Imports**:',
     '   - Strict mode is enforced across all packages.',
-    '   - Monorepo packages use workspace dependencies (e.g. `@repo/db: "workspace:*"`).',
-    '',
-  ].join('\n');
-}
-
-export function generateAgentsMd(options: AgentDocsOptions): string {
-  const { projectName } = options;
-
-  return [
-    `# AGENTS.md — Universal AI Agent Guidelines for ${projectName}`,
-    '',
-    'This document defines behavior rules, code conventions, and system architecture for AI agents (Cursor, Antigravity, Windsurf, Copilot, Codex) modifying this repository.',
-    '',
-    '## Project Overview',
-    `This repository is a modern high-performance monorepo workspace scaffolded by Morax CLI.`,
+    '   - Monorepo packages use workspace dependencies (e.g. `@packages/db: "workspace:*"`).',
     '',
     '## Agent Behavioral Rules',
     '- **Preserve Monorepo Isolation**: Keep dependencies localized to their appropriate `apps/` or `packages/` workspace.',
@@ -227,12 +198,7 @@ export function generateAgentsMd(options: AgentDocsOptions): string {
     '- **Preserve Documentation & Comments**: Retain existing docstrings, explanatory comments, and configuration flags.',
     '- **Environment Variables**: Add new required variables to `.env.example` whenever adding a new environment variable.',
     '',
-    '## Working with Workspaces',
-    '- Execute workspace-targeted commands using `pnpm --filter <workspace-name> <command>`.',
-    '- For all workspace-wide builds, run `pnpm build` from the monorepo root.',
-    '- To add a package to a specific workspace: `pnpm --filter <workspace-name> add <package>`.',
-    '',
-    'For specific stack details and commands, refer to [`CLAUDE.md`](./CLAUDE.md) and [`README.md`](./README.md).',
+    'For more details, refer to [`README.md`](./README.md).',
     '',
   ].join('\n');
 }
@@ -241,14 +207,8 @@ export async function setupAgentDocs(
   projectPath: string,
   options: AgentDocsOptions,
 ) {
-  const claudeContent = generateClaudeMd(options);
   const agentsContent = generateAgentsMd(options);
 
-  await fsPromises.writeFile(
-    path.join(projectPath, 'CLAUDE.md'),
-    claudeContent,
-    'utf8',
-  );
   await fsPromises.writeFile(
     path.join(projectPath, 'AGENTS.md'),
     agentsContent,

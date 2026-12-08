@@ -20,7 +20,6 @@ import {
 interface WorkflowFeature {
   id: number;
   title: string;
-  desc: string;
   category: 'scaffolds' | 'configs';
   icon: React.ReactNode;
   badge: string;
@@ -30,7 +29,6 @@ const FEATURES: WorkflowFeature[] = [
   {
     id: 1,
     title: 'Next.js App Scaffold',
-    desc: 'Automates high-performance React framework app setup in apps/web with shadcn UI configurations.',
     category: 'scaffolds',
     icon: <NextjsIcon />,
     badge: 'FRONTEND',
@@ -38,42 +36,37 @@ const FEATURES: WorkflowFeature[] = [
   {
     id: 2,
     title: 'React (Vite) Starter',
-    desc: 'Instantly generates a lightweight Vite + React template pre-configured with extendable TypeScript.',
     category: 'scaffolds',
     icon: <ReactIcon />,
     badge: 'FRONTEND',
   },
   {
     id: 3,
-    title: 'Express.js API Backend',
-    desc: 'Generates a modular, robust Node/Express server inside apps/server with TypeScript paths.',
+    title: 'Express & Hono Backends',
     category: 'scaffolds',
     icon: <ExpressIcon />,
     badge: 'BACKEND',
   },
   {
     id: 4,
-    title: 'ESLint Flat Configs',
-    desc: 'Configures ESLint Flat Configs sharing a unified workspace standard across the entire monorepo.',
+    title: 'Oxlint & Biome Linting',
     category: 'configs',
     icon: <ESLintIcon />,
     badge: 'LINTER',
   },
   {
     id: 5,
-    title: 'Prettier Formatter',
-    desc: 'Deploys workspace-wide auto-formatting scripts and formatting rule standards on code save.',
+    title: 'Prettier & Biome Formatting',
     category: 'configs',
     icon: <PrettierIcon />,
     badge: 'FORMATTER',
   },
   {
     id: 6,
-    title: 'Husky & Git Hooks',
-    desc: 'Sets up Git pre-commit hooks to automate linters and ensure push protection and clean PRs.',
+    title: 'Git Hooks & AI Skills',
     category: 'configs',
     icon: <HuskyIcon />,
-    badge: 'GIT HOOKS',
+    badge: 'HOOKS & AI',
   },
 ];
 
@@ -103,8 +96,8 @@ const Workflow = () => {
         {/* Section Heading */}
         <SectionHeading
           badge="CLI WORKFLOW"
-          title="Supercharged CLI. Total Workspace Orchestration."
-          description="Morax prompts for your configuration rules, executes framework CLIs concurrently, and links shared dependencies automatically."
+          title="Total Workspace Orchestration."
+          description="Pick your stack, run official CLIs, and link packages automatically."
         />
 
         {/* Desktop grid layout */}
@@ -366,10 +359,10 @@ const Workflow = () => {
               >
                 {activeFeature.id === 1 && 'Scaffolding Next.js'}
                 {activeFeature.id === 2 && 'Scaffolding Vite'}
-                {activeFeature.id === 3 && 'Deploying Express'}
-                {activeFeature.id === 4 && 'Injecting Flat ESLint'}
-                {activeFeature.id === 5 && 'Applying Prettier'}
-                {activeFeature.id === 6 && 'Activating Git Hooks'}
+                {activeFeature.id === 3 && 'Bootstrapping API'}
+                {activeFeature.id === 4 && 'Configuring Oxlint / Biome'}
+                {activeFeature.id === 5 && 'Applying Formatting'}
+                {activeFeature.id === 6 && 'Activating Hooks & AI'}
               </div>
             </div>
           </div>
@@ -462,14 +455,6 @@ const Workflow = () => {
                             {feature.badge}
                           </span>
                         </div>
-                        <p
-                          className={cn(
-                            'text-[11px] leading-relaxed mt-0.5 transition-all duration-300',
-                            isActive ? 'text-zinc-300' : 'text-zinc-500',
-                          )}
-                        >
-                          {feature.desc}
-                        </p>
                       </div>
                     </div>
                   );

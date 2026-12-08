@@ -1,5 +1,8 @@
 import { INTRODUCTION_TOC } from './Pages/IntroductionContent';
 import { COMPARISON_TOC } from './Pages/ComparisonContent';
+import { SKILLS_TOC } from './Pages/SkillsContent';
+import { UPGRADE_SKILL_TOC } from './Pages/UpgradeSkillContent';
+import { MCP_TOC } from './Pages/McpContent';
 import { INSTALLATION_TOC } from './Pages/InstallationContent';
 import { BASIC_USAGE_TOC } from './Pages/BasicUsageContent';
 import { NEXTJS_TOC } from './Pages/NextjsContent';
@@ -25,15 +28,77 @@ export interface DocMetadata {
   rawMarkdown: string;
 }
 
+const SITE_URL = 'https://morax.elitedev.space/';
+
+/**
+ * Builds a structured documentation prompt for AI coding agents or chat assistants.
+ */
+export const buildDocPrompt = ({
+  slug,
+  meta,
+  variant = 'agent',
+}: {
+  slug?: string;
+  meta: DocMetadata;
+  variant?: 'agent' | 'chat';
+}): string => {
+  const docUrl = slug
+    ? `https://morax.elitedev.space/docs/${slug}`
+    : 'https://morax.elitedev.space/docs';
+
+  const sections =
+    meta.toc.length > 0
+      ? `\n\nSections Covered:\n${meta.toc.map((item) => `- ${item.label}`).join('\n')}`
+      : '';
+
+  if (variant === 'agent') {
+    return [
+      `Use the following Morax (create-morax — PNPM Workspace & Monorepo Scaffolder CLI) documentation as context while helping me in my codebase:`,
+      `\nDocumentation Page: "${meta.title}"`,
+      `Summary: ${meta.subtitle}`,
+      `Docs URL: ${docUrl}`,
+      `Website: ${SITE_URL}${sections}`,
+      `\nOverview:\n${meta.rawMarkdown}`,
+      `\nInstructions:\n- Follow Morax PNPM workspace conventions, internal @packages/* symlinks, and per-app .env architecture.\n- Reference or fetch ${docUrl} if you need full CLI flags, file layouts, or code examples for "${meta.title}".`,
+    ].join('\n');
+  }
+
+  return `I am reading the official documentation for Morax (The Next-Gen PNPM Workspace & Monorepo Scaffolder CLI).\n\nDocumentation Page: "${meta.title}"\nSummary: ${meta.subtitle}\nPage URL: ${docUrl}\nWebsite: ${SITE_URL}${sections}\n\nDocumentation Content:\n${meta.rawMarkdown}\n\nPlease help me understand this and how to use it in Morax. You can reference or web-search ${docUrl} or ${SITE_URL} for additional details.`;
+};
+
 export const getDocMeta = (slug = 'introduction'): DocMetadata => {
   switch (slug) {
     case 'comparison':
       return {
         title: 'Comparison',
         subtitle:
-          'Why Morax vs. Traditional Boilerplates, Turborepo, & Manual Setups.',
+          'How Morax compares with Better-T-Stack, Create Turbo Stack, Create Turbo, and Nx.',
         toc: COMPARISON_TOC,
-        rawMarkdown: `# Comparison\n\nHow Morax compares to static boilerplates, Turborepo, and standalone CLIs.`,
+        rawMarkdown: `# Comparison\n\nHow Morax compares with Better-T-Stack, Create Turbo Stack, Create Turbo, Nx, Shadcn CLI, and manual pnpm workspace setups.`,
+      };
+    case 'skills':
+      return {
+        title: 'Morax Skill',
+        subtitle:
+          'Autonomous AI agent skill for scaffolding and configuring Morax PNPM monorepos.',
+        toc: SKILLS_TOC,
+        rawMarkdown: `# Morax Skill\n\nUpcoming AI agent skill enabling coding assistants to scaffold and wire Morax PNPM monorepos independently.`,
+      };
+    case 'upgrade-skill':
+      return {
+        title: 'Essential Upgrades',
+        subtitle:
+          'Installable public AI agent skill for Morax monorepo upgrades and refactors.',
+        toc: UPGRADE_SKILL_TOC,
+        rawMarkdown: `# Essential Upgrades\n\nInstall the official monorepo-essential-upgrades skill via \`npx skills add Elitedv/morax --skill monorepo-essential-upgrades\`.`,
+      };
+    case 'mcp':
+      return {
+        title: 'Morax MCP Server',
+        subtitle:
+          'Model Context Protocol server for non-interactive monorepo scaffolding and flag guardrails.',
+        toc: MCP_TOC,
+        rawMarkdown: `# Morax MCP Server\n\nConfigure \`morax-mcp\` in your MCP client to expose \`list_morax_options\`, \`resolve_morax_flags\`, and \`scaffold_monorepo\`.`,
       };
     case 'installation':
       return {
@@ -71,25 +136,25 @@ export const getDocMeta = (slug = 'introduction'): DocMetadata => {
       return {
         title: 'Hono API Server',
         subtitle:
-          'Lightweight, ultrafast web-standards backend scaffolded with @hono/node-server and @repo/db.',
+          'Lightweight, ultrafast web-standards backend scaffolded with @hono/node-server and @packages/db.',
         toc: HONO_SERVER_TOC,
-        rawMarkdown: `# Hono Server in Morax\n\nUltra-fast, lightweight web-standards API server using @hono/node-server and @repo/db.`,
+        rawMarkdown: `# Hono Server in Morax\n\nUltra-fast, lightweight web-standards API server using @hono/node-server and @packages/db.`,
       };
     case 'express-server':
       return {
         title: 'Express API Server',
         subtitle:
-          'Battle-tested, flexible Node.js REST API server with standard middlewares and @repo/db integration.',
+          'Battle-tested, flexible Node.js REST API server with standard middlewares and @packages/db integration.',
         toc: EXPRESS_SERVER_TOC,
-        rawMarkdown: `# Express Server in Morax\n\nProduction-ready Express server scaffolded in apps/server with @repo/db and @repo/env.`,
+        rawMarkdown: `# Express Server in Morax\n\nProduction-ready Express server scaffolded in apps/server with @packages/db and tsdown.`,
       };
     case 'server':
       return {
         title: 'Hono API Server',
         subtitle:
-          'Lightweight, ultrafast web-standards backend scaffolded with @hono/node-server and @repo/db.',
+          'Lightweight, ultrafast web-standards backend scaffolded with @hono/node-server and @packages/db.',
         toc: HONO_SERVER_TOC,
-        rawMarkdown: `# Hono Server in Morax\n\nUltra-fast, lightweight web-standards API server using @hono/node-server and @repo/db.`,
+        rawMarkdown: `# Hono Server in Morax\n\nUltra-fast, lightweight web-standards API server using @hono/node-server and @packages/db.`,
       };
     case 'shared-ui':
       return {
@@ -97,7 +162,7 @@ export const getDocMeta = (slug = 'introduction'): DocMetadata => {
         subtitle:
           'Unified design system and Radix UI primitives shared across Next.js and Vite.',
         toc: SHARED_UI_TOC,
-        rawMarkdown: `# Shared UI (@repo/ui)\n\nZero-build component sharing between frontend applications.`,
+        rawMarkdown: `# Shared UI (@packages/ui)\n\nZero-build component sharing between frontend applications.`,
       };
     case 'database':
       return {
@@ -105,7 +170,7 @@ export const getDocMeta = (slug = 'introduction'): DocMetadata => {
         subtitle:
           'Centralized Drizzle ORM schemas, pooled database clients, and migration tooling.',
         toc: DATABASE_TOC,
-        rawMarkdown: `# Database (@repo/db)\n\nDrizzle ORM models and pooled clients shared across applications.`,
+        rawMarkdown: `# Database (@packages/db)\n\nDrizzle ORM models and pooled clients shared across applications.`,
       };
     case 'authentication':
       return {
@@ -113,15 +178,15 @@ export const getDocMeta = (slug = 'introduction'): DocMetadata => {
         subtitle:
           'End-to-end user authentication, session cookies, and route handlers with Better Auth.',
         toc: AUTH_TOC,
-        rawMarkdown: `# Authentication (@repo/auth)\n\nComplete auth flows powered by Better Auth.`,
+        rawMarkdown: `# Authentication (@packages/auth)\n\nComplete auth flows powered by Better Auth.`,
       };
     case 'environment':
       return {
         title: 'Environment',
         subtitle:
-          'Type-safe Zod runtime environment variable validation across the monorepo.',
+          'Per-app and per-package .env management with strict fail-fast validation.',
         toc: ENV_TOC,
-        rawMarkdown: `# Environment (@repo/env)\n\nStrict type-safe environment validation.`,
+        rawMarkdown: `# Environment Management\n\nScoped .env, .env.example, and .env.production files with strict fail-fast validation.`,
       };
     case 'ai-skills':
       return {

@@ -14,8 +14,8 @@ export const DatabaseContent = () => {
     <div className="space-y-12">
       {/* Overview */}
       <section id="overview" className="space-y-4">
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
-          Database Package (`@repo/db`)
+        <h2 className="text-2xl font-normal text-white tracking-tight">
+          Database Package (`@packages/db`)
         </h2>
         <p className="text-zinc-300 text-sm leading-relaxed">
           Morax centralizes database models and connections into{' '}
@@ -33,7 +33,7 @@ export const DatabaseContent = () => {
         id="schema-definition"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Schema Definitions
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -63,7 +63,7 @@ export type NewUser = typeof users.$inferInsert;`}
         id="db-client"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Pooled Database Client
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -75,7 +75,7 @@ export type NewUser = typeof users.$inferInsert;`}
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema';
-import { env } from '@repo/env';
+import { env } from '@packages/env';
 
 const pool = new Pool({
   connectionString: env.DATABASE_URL,
@@ -93,7 +93,7 @@ export * from './schema';`}
         id="migrations"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Migrations & Drizzle Studio
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -103,13 +103,13 @@ export * from './schema';`}
 
         <DocsCodeBlock
           code={`# Generate migration files
-pnpm --filter @repo/db generate
+pnpm --filter @packages/db generate
 
 # Push schema directly in development
-pnpm --filter @repo/db push
+pnpm --filter @packages/db push
 
 # Open Drizzle Studio in browser
-pnpm --filter @repo/db studio`}
+pnpm --filter @packages/db studio`}
           language="bash"
           title="Database Commands"
         />
@@ -120,7 +120,7 @@ pnpm --filter @repo/db studio`}
         id="multi-app-access"
         className="space-y-4 pt-4 border-t border-zinc-900/80"
       >
-        <h2 className="text-2xl font-semibold text-white tracking-tight">
+        <h2 className="text-2xl font-normal text-white tracking-tight">
           Multi-App Access
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -130,7 +130,7 @@ pnpm --filter @repo/db studio`}
         </p>
 
         <DocsCodeBlock
-          code={`import { db, users } from '@repo/db';
+          code={`import { db, users } from '@packages/db';
 
 const allUsers = await db.select().from(users);`}
           language="typescript"

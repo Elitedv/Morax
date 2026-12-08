@@ -18,7 +18,7 @@ export async function setupTypescript(projectPath: string) {
   const tsPackageRaw = await fsPromises.readFile(tsPackagePath, 'utf8');
   const tsPkg = JSON.parse(tsPackageRaw);
 
-  tsPkg.name = '@config/typescript';
+  tsPkg.name = '@packages/typescript';
   tsPkg.version = '1.0.0';
   tsPkg.private = true;
   tsPkg.files = ['tsconfig.json'];
