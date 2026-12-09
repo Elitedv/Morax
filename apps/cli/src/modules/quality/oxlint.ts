@@ -14,6 +14,14 @@ export async function setupOxlint(projectPath: string) {
   // 2. Generate a standard, modern .oxlintrc.json configuration file
   const oxlintConfig = {
     $schema: './node_modules/oxlint/configuration_schema.json',
+    ignorePatterns: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/.next/**',
+      '**/.agents/**',
+      '**/.agent/**',
+      '**/agent/**',
+    ],
     plugins: ['typescript', 'react', 'unicorn'],
     categories: {
       correctness: 'warn',

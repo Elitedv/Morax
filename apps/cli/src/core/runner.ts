@@ -124,7 +124,12 @@ export async function runWorkspaceScaffolder(
     if (gitHook === 'husky') {
       await runHuskySetup(projectPath, gitInitialized);
     } else if (gitHook === 'lefthook') {
-      await runLefthookSetup(projectPath, gitInitialized);
+      await runLefthookSetup(
+        projectPath,
+        gitInitialized,
+        isNonInteractive ? cfg!.formatter !== 'none' : true,
+        isNonInteractive ? cfg!.linter !== 'none' : true,
+      );
     }
   }
 
@@ -179,7 +184,7 @@ export async function runWorkspaceScaffolder(
   if (webFramework !== 'skip') {
     hasSharedUi = isNonInteractive ? cfg!.ui : await promptUiPackage();
     if (hasSharedUi) {
-      await runUiSetup(projectPath, linter, formatter);
+      await runUiSetup(projectPath, linter, formatter, isNonInteractive);
     }
   }
 

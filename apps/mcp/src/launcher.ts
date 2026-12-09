@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -17,6 +18,21 @@ export interface ResolveInvocationOptions {
   realpathSync?: (targetPath: string) => string;
 }
 
+export interface RunCliProcessOptions {
+  cwd: string;
+  invocation: CliInvocation;
+  signal?: AbortSignal;
+  onProgress?: (message: string) => void;
+  maxOutputBytes?: number;
+}
+
+export interface RunCliProcessResult {
+  stdout: string;
+  stderr: string;
+}
+
+const MAX_OUTPUT_BYTES = 512 * 1024;
+
 function isNodeExecutable(
   execPath: string,
   pathImpl: path.PlatformPath,
@@ -31,6 +47,40 @@ export function quoteCmdArg(arg: string): string {
 export function buildCmdCommand(bin: string, args: string[]): string {
   const inner = [quoteCmdArg(bin), ...args.map(quoteCmdArg)].join(' ');
   return `"${inner}"`;
+}
+
+export function formatCliCommand(args: string[]): string {
+  const formatted = args.map((arg) =>
+    /[\s"&|<>^()%!]/.test(arg) ? quoteCmdArg(arg) : arg,
+  );
+  return `npx create-morax@latest ${formatted.join(' ')}`;
+}
+
+export function cleanCliOutput(raw: string): string {
+  const withoutAnsi = raw
+    .replace(/\x1B\][^\x07\x1B]*(?:\x07|\x1B\\)/g, '')
+    .replace(/\x1B\[[0-9;?]*[ -/]*[@-~]/g, '')
+    .replace(/\x1B[@-_]/g, '');
+
+  const normalizedLines = withoutAnsi
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .map((line) => {
+      if (!line.includes('\r')) return line;
+      const frames = line.split('\r').filter((segment) => segment.length > 0);
+      return frames.length > 0 ? frames[frames.length - 1] : '';
+    });
+
+  return normalizedLines
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function appendBounded(current: string, chunk: string, limit: number): string {
+  const next = current + chunk;
+  if (next.length <= limit) return next;
+  return next.slice(next.length - limit);
 }
 
 function findNpxCliScript(
@@ -180,4 +230,130 @@ export function resolveCliInvocation({
     args: ['/d', '/s', '/c', buildCmdCommand(target, npxArgs)],
     windowsVerbatimArguments: true,
   };
+}
+
+/**
+ * Spawns the resolved CLI process with stdin closed, ANSI output cleanup,
+ * cancellation handling, and streaming progress updates for MCP clients.
+ */
+export function runCliProcess({
+  cwd,
+  invocation,
+  signal,
+  onProgress,
+  maxOutputBytes = MAX_OUTPUT_BYTES,
+}: RunCliProcessOptions): Promise<RunCliProcessResult> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(invocation.command, invocation.args, {
+      cwd,
+      windowsVerbatimArguments: invocation.windowsVerbatimArguments,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: {
+        ...process.env,
+        NO_COLOR: '1',
+        FORCE_COLOR: '0',
+      },
+    });
+
+    let rawStdout = '';
+    let rawStderr = '';
+    let settled = false;
+    let lastProgressAt = 0;
+
+    const emitProgress = (chunk?: string) => {
+      if (!onProgress) return;
+      const now = Date.now();
+      if (chunk && now - lastProgressAt < 1500) return;
+      lastProgressAt = now;
+      const cleaned = chunk ? cleanCliOutput(chunk) : '';
+      const lastLine =
+        cleaned
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .pop() || 'Scaffolding monorepo workspace...';
+      onProgress(lastLine);
+    };
+
+    const heartbeat = onProgress
+      ? setInterval(() => {
+          if (Date.now() - lastProgressAt >= 10_000) {
+            emitProgress();
+          }
+        }, 10_000)
+      : undefined;
+
+    const cleanup = () => {
+      if (heartbeat) clearInterval(heartbeat);
+      signal?.removeEventListener('abort', onAbort);
+    };
+
+    const killTree = () => {
+      if (process.platform === 'win32' && child.pid) {
+        spawn('taskkill', ['/pid', String(child.pid), '/t', '/f'], {
+          stdio: 'ignore',
+        });
+      } else {
+        child.kill('SIGTERM');
+      }
+    };
+
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      killTree();
+      reject(new Error('Scaffolding cancelled by client'));
+    };
+
+    if (signal) {
+      if (signal.aborted) {
+        onAbort();
+        return;
+      }
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+
+    child.stdout?.on('data', (data: Buffer | string) => {
+      const chunk = data.toString();
+      rawStdout = appendBounded(rawStdout, chunk, maxOutputBytes);
+      emitProgress(chunk);
+    });
+
+    child.stderr?.on('data', (data: Buffer | string) => {
+      const chunk = data.toString();
+      rawStderr = appendBounded(rawStderr, chunk, maxOutputBytes);
+      emitProgress(chunk);
+    });
+
+    child.on('error', (err) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(err);
+    });
+
+    child.on('close', (code) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+
+      const stdout = cleanCliOutput(rawStdout);
+      const stderr = cleanCliOutput(rawStderr);
+
+      if (code === 0) {
+        resolve({ stdout, stderr });
+        return;
+      }
+
+      const details = [
+        `create-morax exited with code ${code ?? 'unknown'}`,
+        stderr,
+        stdout,
+      ]
+        .filter(Boolean)
+        .join('\n');
+      reject(new Error(details));
+    });
+  });
 }

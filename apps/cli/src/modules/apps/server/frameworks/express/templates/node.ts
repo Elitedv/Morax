@@ -13,8 +13,9 @@ export function renderExpressTemplate(
         '  try {',
         '    const allUsers = await db.select().from(users);',
         '    res.json({ users: allUsers });',
-        '  } catch (error: any) {',
-        '    res.status(500).json({ error: error.message });',
+        '  } catch (error: unknown) {',
+        "    const message = error instanceof Error ? error.message : 'Internal server error';",
+        '    res.status(500).json({ error: message });',
         '  }',
         '});',
       ]

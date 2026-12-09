@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 
 // src/index.ts
-import { execFile } from "child_process";
 import fs2 from "fs";
 import path2 from "path";
 import { fileURLToPath } from "url";
-import { promisify } from "util";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -59,7 +57,7 @@ var FLAG_SCHEMA = [
     flag: "--shadcn-preset <code>",
     values: "string",
     defaultYes: '""',
-    guardrail: "Auto-enables --shadcn and --web=nextjs if omitted"
+    guardrail: "Auto-enables --shadcn; defaults --web to nextjs if omitted (works with --web=react too)"
   },
   {
     flag: "--ui / --no-ui",
@@ -346,8 +344,10 @@ function resolveFlagGuardrails(raw) {
 }
 
 // src/launcher.ts
+import { spawn } from "child_process";
 import fs from "fs";
 import path from "path";
+var MAX_OUTPUT_BYTES = 512 * 1024;
 function isNodeExecutable(execPath, pathImpl) {
   return /^node(js|\d+)?(\.exe)?$/i.test(pathImpl.basename(execPath));
 }
@@ -357,6 +357,26 @@ function quoteCmdArg(arg) {
 function buildCmdCommand(bin, args) {
   const inner = [quoteCmdArg(bin), ...args.map(quoteCmdArg)].join(" ");
   return `"${inner}"`;
+}
+function formatCliCommand(args) {
+  const formatted = args.map(
+    (arg) => /[\s"&|<>^()%!]/.test(arg) ? quoteCmdArg(arg) : arg
+  );
+  return `npx create-morax@latest ${formatted.join(" ")}`;
+}
+function cleanCliOutput(raw) {
+  const withoutAnsi = raw.replace(/\x1B\][^\x07\x1B]*(?:\x07|\x1B\\)/g, "").replace(/\x1B\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\x1B[@-_]/g, "");
+  const normalizedLines = withoutAnsi.replace(/\r\n/g, "\n").split("\n").map((line) => {
+    if (!line.includes("\r")) return line;
+    const frames = line.split("\r").filter((segment) => segment.length > 0);
+    return frames.length > 0 ? frames[frames.length - 1] : "";
+  });
+  return normalizedLines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+function appendBounded(current, chunk, limit) {
+  const next = current + chunk;
+  if (next.length <= limit) return next;
+  return next.slice(next.length - limit);
 }
 function findNpxCliScript(execPath, env, pathImpl, existsSync, realpathSync) {
   const candidates = [];
@@ -474,17 +494,135 @@ function resolveCliInvocation({
     windowsVerbatimArguments: true
   };
 }
+function runCliProcess({
+  cwd,
+  invocation,
+  signal,
+  onProgress,
+  maxOutputBytes = MAX_OUTPUT_BYTES
+}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(invocation.command, invocation.args, {
+      cwd,
+      windowsVerbatimArguments: invocation.windowsVerbatimArguments,
+      stdio: ["ignore", "pipe", "pipe"],
+      env: {
+        ...process.env,
+        NO_COLOR: "1",
+        FORCE_COLOR: "0"
+      }
+    });
+    let rawStdout = "";
+    let rawStderr = "";
+    let settled = false;
+    let lastProgressAt = 0;
+    const emitProgress = (chunk) => {
+      if (!onProgress) return;
+      const now = Date.now();
+      if (chunk && now - lastProgressAt < 1500) return;
+      lastProgressAt = now;
+      const cleaned = chunk ? cleanCliOutput(chunk) : "";
+      const lastLine = cleaned.split("\n").map((line) => line.trim()).filter(Boolean).pop() || "Scaffolding monorepo workspace...";
+      onProgress(lastLine);
+    };
+    const heartbeat = onProgress ? setInterval(() => {
+      if (Date.now() - lastProgressAt >= 1e4) {
+        emitProgress();
+      }
+    }, 1e4) : void 0;
+    const cleanup = () => {
+      if (heartbeat) clearInterval(heartbeat);
+      signal?.removeEventListener("abort", onAbort);
+    };
+    const killTree = () => {
+      if (process.platform === "win32" && child.pid) {
+        spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], {
+          stdio: "ignore"
+        });
+      } else {
+        child.kill("SIGTERM");
+      }
+    };
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      killTree();
+      reject(new Error("Scaffolding cancelled by client"));
+    };
+    if (signal) {
+      if (signal.aborted) {
+        onAbort();
+        return;
+      }
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
+    child.stdout?.on("data", (data) => {
+      const chunk = data.toString();
+      rawStdout = appendBounded(rawStdout, chunk, maxOutputBytes);
+      emitProgress(chunk);
+    });
+    child.stderr?.on("data", (data) => {
+      const chunk = data.toString();
+      rawStderr = appendBounded(rawStderr, chunk, maxOutputBytes);
+      emitProgress(chunk);
+    });
+    child.on("error", (err) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(err);
+    });
+    child.on("close", (code) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      const stdout = cleanCliOutput(rawStdout);
+      const stderr = cleanCliOutput(rawStderr);
+      if (code === 0) {
+        resolve({ stdout, stderr });
+        return;
+      }
+      const details = [
+        `create-morax exited with code ${code ?? "unknown"}`,
+        stderr,
+        stdout
+      ].filter(Boolean).join("\n");
+      reject(new Error(details));
+    });
+  });
+}
 
 // src/index.ts
-var execFileAsync = promisify(execFile);
+function getServerDir() {
+  const entry = fileURLToPath(import.meta.url);
+  try {
+    return path2.dirname(fs2.realpathSync(entry));
+  } catch {
+    return path2.dirname(entry);
+  }
+}
+function getPackageVersion(serverDir2) {
+  try {
+    const pkgPath = path2.resolve(serverDir2, "../package.json");
+    const pkg = JSON.parse(fs2.readFileSync(pkgPath, "utf8"));
+    return pkg.version || "1.0.1";
+  } catch {
+    return "1.0.1";
+  }
+}
 var scaffoldOptionsSchema = z.object({
   name: z.string().min(1).optional().describe("Workspace directory name"),
   git: z.boolean().optional().describe("Initialize local Git repository"),
   hooks: z.enum(["lefthook", "husky", "none"]).optional().describe("Git hooks manager (auto-enables git if not none)"),
   web: z.enum(["nextjs", "react", "skip"]).optional().describe("Frontend framework in apps/web"),
-  tailwind: z.boolean().optional().describe("Install Tailwind CSS v4 (for Vite React)"),
+  tailwind: z.boolean().optional().describe(
+    "Install Tailwind CSS v4 (auto-enabled for Vite React when shadcn is true)"
+  ),
   shadcn: z.boolean().optional().describe("Initialize shadcn UI in apps/web"),
-  shadcnPreset: z.string().optional().describe("Optional shadcn preset code (auto-enables shadcn + nextjs)"),
+  shadcnPreset: z.string().optional().describe(
+    'Optional shadcn preset code (auto-enables shadcn; defaults web to nextjs if omitted, works with web="react" too)'
+  ),
   ui: z.boolean().optional().describe("Create shared @packages/ui library"),
   linter: z.enum(["biome", "oxlint", "none"]).optional(),
   formatter: z.enum(["prettier", "biome", "none"]).optional(),
@@ -590,14 +728,24 @@ function buildCliArgs(cfg) {
   }
   return args;
 }
+var serverDir = getServerDir();
 var server = new McpServer({
   name: "morax-mcp",
-  version: "1.0.0"
+  version: getPackageVersion(serverDir)
 });
-server.tool(
+server.registerTool(
   "list_morax_options",
-  "Returns all supported create-morax CLI flags, defaults under --yes, and self-healing guardrail rules.",
-  {},
+  {
+    title: "List Morax Options",
+    description: "Returns all supported create-morax CLI flags, defaults under --yes, and self-healing guardrail rules.",
+    inputSchema: {},
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    }
+  },
   async () => {
     return {
       content: [
@@ -616,10 +764,19 @@ server.tool(
     };
   }
 );
-server.tool(
+server.registerTool(
   "resolve_morax_flags",
-  "Dry-run Morax flag guardrail resolver. Normalizes partial or dependent options and returns the exact non-interactive CLI command.",
-  scaffoldOptionsSchema.shape,
+  {
+    title: "Resolve Morax Flags",
+    description: "Dry-run Morax flag guardrail resolver. Normalizes partial or dependent options and returns the exact non-interactive CLI command.",
+    inputSchema: scaffoldOptionsSchema.shape,
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    }
+  },
   async (input) => {
     const resolved = resolveFlagGuardrails(toRawFlags(input));
     const args = buildCliArgs(resolved.config);
@@ -632,7 +789,7 @@ server.tool(
               resolvedConfig: resolved.config,
               adjustments: resolved.adjustments,
               warnings: resolved.warnings,
-              cliCommand: `npx create-morax@latest ${args.join(" ")}`
+              cliCommand: formatCliCommand(args)
             },
             null,
             2
@@ -642,57 +799,93 @@ server.tool(
     };
   }
 );
-server.tool(
+server.registerTool(
   "scaffold_monorepo",
-  "Executes create-morax non-interactively in the given target directory with automatic flag guardrails.",
   {
-    cwd: z.string().min(1).describe(
-      "Parent directory where the new monorepo folder will be created"
-    ),
-    ...scaffoldOptionsSchema.shape
-  },
-  async ({ cwd, ...input }) => {
-    const targetCwd = path2.resolve(cwd);
-    if (!fs2.existsSync(targetCwd) || !fs2.statSync(targetCwd).isDirectory()) {
-      throw new Error(
-        `Target cwd does not exist or is not a directory: ${targetCwd}`
-      );
+    title: "Scaffold Morax Monorepo",
+    description: "Executes create-morax non-interactively in the given target directory with automatic flag guardrails.",
+    inputSchema: {
+      cwd: z.string().min(1).describe(
+        "Parent directory where the new monorepo folder will be created (created automatically if missing)"
+      ),
+      ...scaffoldOptionsSchema.shape
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true
     }
+  },
+  async ({ cwd, ...input }, extra) => {
     const resolved = resolveFlagGuardrails(toRawFlags(input));
     const args = buildCliArgs(resolved.config);
-    const here = path2.dirname(fileURLToPath(import.meta.url));
-    const localCliBin = path2.resolve(here, "../../cli/dist/index.js");
+    let targetCwd = path2.resolve(cwd);
+    if (fs2.existsSync(targetCwd)) {
+      if (!fs2.statSync(targetCwd).isDirectory()) {
+        throw new Error(`Target cwd is not a directory: ${targetCwd}`);
+      }
+    } else {
+      fs2.mkdirSync(targetCwd, { recursive: true });
+    }
+    try {
+      targetCwd = fs2.realpathSync.native(targetCwd);
+    } catch {
+      targetCwd = fs2.realpathSync(targetCwd);
+    }
+    const projectPath = path2.join(targetCwd, resolved.config.name);
+    if (fs2.existsSync(projectPath)) {
+      const stat = fs2.statSync(projectPath);
+      if (!stat.isDirectory() || fs2.readdirSync(projectPath).length > 0) {
+        throw new Error(
+          `Target directory "${projectPath}" already exists and is not empty. Choose a different workspace name or empty the directory.`
+        );
+      }
+    }
+    const localCliBin = path2.resolve(serverDir, "../../cli/dist/index.js");
     const invocation = resolveCliInvocation({
       localCliBin,
       cliArgs: args
     });
-    let stdout = "";
-    let stderr = "";
-    try {
-      const result = await execFileAsync(invocation.command, invocation.args, {
-        cwd: targetCwd,
-        maxBuffer: 10 * 1024 * 1024,
-        windowsVerbatimArguments: invocation.windowsVerbatimArguments
-      });
-      stdout = result.stdout;
-      stderr = result.stderr;
-    } catch (error) {
-      const err = error;
-      const details = [err.message, err.stderr?.trim(), err.stdout?.trim()].filter(Boolean).join("\n");
-      throw new Error(details || "create-morax execution failed");
-    }
+    const progressToken = extra?._meta?.progressToken;
+    let step = 0;
+    const { stdout, stderr } = await runCliProcess({
+      cwd: targetCwd,
+      invocation,
+      signal: extra?.signal,
+      onProgress: progressToken !== void 0 ? (message) => {
+        step += 1;
+        void extra.sendNotification({
+          method: "notifications/progress",
+          params: {
+            progressToken,
+            progress: step,
+            message
+          }
+        }).catch(() => {
+        });
+      } : void 0
+    });
+    const nextSteps = [
+      ...resolved.config.agents ? [`Read ${path2.join(projectPath, "AGENTS.md")} before editing files.`] : [],
+      `cd ${projectPath}`,
+      ...resolved.config.install ? [] : ["pnpm install"],
+      "pnpm dev"
+    ];
     return {
       content: [
         {
           type: "text",
           text: JSON.stringify(
             {
-              projectPath: path2.join(targetCwd, resolved.config.name),
+              projectPath,
+              cliCommand: formatCliCommand(args),
               resolvedConfig: resolved.config,
               adjustments: resolved.adjustments,
               warnings: resolved.warnings,
-              stdout: stdout.trim(),
-              stderr: stderr.trim()
+              nextSteps,
+              stdout,
+              stderr
             },
             null,
             2

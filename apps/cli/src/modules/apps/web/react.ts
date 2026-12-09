@@ -59,7 +59,7 @@ export async function setupReact(
     if (nonInteractive) {
       const targetDirName = isMonorepo ? 'web' : path.basename(projectPath);
       await runCommand(
-        `bunx create-vite@latest ${targetDirName} --template react-ts`,
+        `bunx create-vite@latest ${targetDirName} --template react-ts --no-interactive --no-immediate`,
         {
           cwd: isMonorepo ? appsDir : path.dirname(projectPath),
           silent: true,
@@ -133,14 +133,14 @@ export async function setupReact(
             if (!content.includes('"paths"')) {
               content = content.replace(
                 /("compilerOptions"\s*:\s*\{)/,
-                `$1\n    "baseUrl": ".",\n    "paths": {\n      "@/*": ["./src/*"]\n    },`,
+                `$1\n    "paths": {\n      "@/*": ["./src/*"]\n    },`,
               );
               await fsPromises.writeFile(tsPath, content, 'utf8');
             }
           } else {
             content = content.replace(
               /^(\s*\{)/,
-              `$1\n  "compilerOptions": {\n    "baseUrl": ".",\n    "paths": {\n      "@/*": ["./src/*"]\n    }\n  },`,
+              `$1\n  "compilerOptions": {\n    "paths": {\n      "@/*": ["./src/*"]\n    }\n  },`,
             );
             await fsPromises.writeFile(tsPath, content, 'utf8');
           }

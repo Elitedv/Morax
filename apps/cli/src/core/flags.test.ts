@@ -63,6 +63,22 @@ test('--shadcn without --web auto-selects nextjs', () => {
   assert.equal(res.config.shadcnPreset, '123456');
 });
 
+test('--web react with --shadcn-preset and --no-tailwind keeps react and auto-enables tailwind', () => {
+  const raw = parseCliFlags([
+    '--web',
+    'react',
+    '--shadcn-preset',
+    '123456',
+    '--no-tailwind',
+  ]);
+  const res = resolveFlagGuardrails(raw);
+
+  assert.equal(res.config.web, 'react');
+  assert.equal(res.config.shadcn, true);
+  assert.equal(res.config.tailwind, true);
+  assert.equal(res.config.shadcnPreset, '123456');
+});
+
 test('--runtime bun without --server auto-selects hono', () => {
   const raw = parseCliFlags(['--runtime', 'bun']);
   const res = resolveFlagGuardrails(raw);

@@ -9,6 +9,7 @@ export interface SetupUiOptions {
   projectPath: string;
   linter?: string;
   formatter?: string;
+  nonInteractive?: boolean;
 }
 
 const ICON_LIBRARY_PACKAGES: Record<string, string[]> = {
@@ -87,6 +88,15 @@ function collectShadcnRuntimeDeps(
   return Array.from(deps);
 }
 
+function parseJsonc(raw: string): any {
+  const withoutComments = raw.replace(
+    /"(?:\\.|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g,
+    (match) => (match.startsWith('"') ? match : ''),
+  );
+  const withoutTrailingCommas = withoutComments.replace(/,\s*([}\]])/g, '$1');
+  return JSON.parse(withoutTrailingCommas);
+}
+
 /**
  * Ensures apps/web compiles @packages/ui (Next.js transpilePackages) and scans
  * packages/ui/src for Tailwind v4 utility classes (@source directive).
@@ -135,10 +145,18 @@ async function wireWebAppForUi(webDir: string) {
         .replace(/\\/g, '/');
       const sourceLine = `@source "${relativeToUi}/**/*.{ts,tsx}";`;
 
-      const updatedCss = cssContent.replace(
-        /(@import\s+["']tailwindcss["'];?)/,
-        `$1\n${sourceLine}`,
-      );
+      const importMatches = [...cssContent.matchAll(/^@import\s+[^\r\n;]+;/gm)];
+      let updatedCss = cssContent;
+      if (importMatches.length > 0) {
+        const last = importMatches[importMatches.length - 1];
+        const insertAt = (last.index ?? 0) + last[0].length;
+        updatedCss =
+          cssContent.slice(0, insertAt) +
+          `\n${sourceLine}` +
+          cssContent.slice(insertAt);
+      } else {
+        updatedCss = `${sourceLine}\n${cssContent}`;
+      }
       if (updatedCss !== cssContent) {
         await fsPromises.writeFile(cssPath, updatedCss, 'utf8');
       }
@@ -196,7 +214,7 @@ async function wireWebAppForUi(webDir: string) {
     const tsPath = path.join(webDir, tsFile);
     try {
       const raw = await fsPromises.readFile(tsPath, 'utf8');
-      const parsed = JSON.parse(raw);
+      const parsed = parseJsonc(raw);
       if (parsed.compilerOptions) {
         const existingPaths = { ...(parsed.compilerOptions.paths || {}) };
         delete existingPaths['@/components/ui/*'];
@@ -240,7 +258,7 @@ async function wireWebAppForUi(webDir: string) {
 }
 
 export async function setupUiPackage(options: SetupUiOptions) {
-  const { projectPath, linter, formatter } = options;
+  const { projectPath, linter, formatter, nonInteractive } = options;
   const uiDir = path.join(projectPath, 'packages', 'ui');
   const srcDir = path.join(uiDir, 'src');
   const libDir = path.join(srcDir, 'lib');
@@ -289,7 +307,6 @@ export async function setupUiPackage(options: SetupUiOptions) {
     // 2. Put the exact same tsconfig from test1 packages/ui
     const tsconfig = {
       compilerOptions: {
-        baseUrl: '.',
         paths: {
           '@/*': ['./src/*'],
         },
@@ -503,24 +520,32 @@ export async function setupUiPackage(options: SetupUiOptions) {
       pc.green('✔ Installed shadcn & Tailwind dependencies in packages/ui'),
     );
 
-    // 5. Interactive bunx shadcn add command
-    console.log(
-      pc.cyan(
-        '\nStarting interactive shadcn component installation in packages/ui...\n',
-      ),
-    );
-    console.log(
-      pc.dim(
-        'Use [Space] to select, [a] to select all, and [Enter] to submit.\n',
-      ),
-    );
+    if (nonInteractive) {
+      console.log(
+        pc.dim(
+          '\nℹ Skipped interactive shadcn component picker in non-interactive mode (add components later with: cd packages/ui && bunx shadcn@latest add <component>).\n',
+        ),
+      );
+    } else {
+      // 5. Interactive bunx shadcn add command
+      console.log(
+        pc.cyan(
+          '\nStarting interactive shadcn component installation in packages/ui...\n',
+        ),
+      );
+      console.log(
+        pc.dim(
+          'Use [Space] to select, [a] to select all, and [Enter] to submit.\n',
+        ),
+      );
 
-    try {
-      await runInteractiveCommand('bunx', ['shadcn@latest', 'add'], uiDir);
-    } catch {
-      // User might cancel or submit empty
+      try {
+        await runInteractiveCommand('bunx', ['shadcn@latest', 'add'], uiDir);
+      } catch {
+        // User might cancel or submit empty
+      }
+      await removeBunLockfiles(uiDir, projectPath);
     }
-    await removeBunLockfiles(uiDir, projectPath);
 
     console.log(
       pc.green(
@@ -538,9 +563,10 @@ export async function runUiSetup(
   projectPath: string,
   linter?: string,
   formatter?: string,
+  nonInteractive = false,
 ) {
   try {
-    await setupUiPackage({ projectPath, linter, formatter });
+    await setupUiPackage({ projectPath, linter, formatter, nonInteractive });
   } catch (error: any) {
     console.error(pc.red(`\n✖ Failed: packages/ui setup failed`));
     console.error(pc.red(`Error details: ${error.message || error}\n`));

@@ -38,6 +38,7 @@ export async function gitInit(projectPath: string) {
     '# AI Agent Skills & Tooling',
     '.agents/',
     '.agent/',
+    'agent/',
     '',
     '# Logs',
     'npm-debug.log*',

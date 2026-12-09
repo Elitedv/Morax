@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildCmdCommand, resolveCliInvocation } from './launcher.js';
+import {
+  buildCmdCommand,
+  cleanCliOutput,
+  formatCliCommand,
+  resolveCliInvocation,
+} from './launcher.js';
 
 test('uses local monorepo CLI when dist/index.js exists', () => {
   const localCliBin = 'C:\\repo\\apps\\cli\\dist\\index.js';
@@ -123,4 +128,22 @@ test('uses direct npx on POSIX platforms when local CLI is absent', () => {
     command: 'npx',
     args: ['-y', 'create-morax@latest', 'my-app', '--yes'],
   });
+});
+
+test('cleanCliOutput strips ANSI codes and spinner carriage returns', () => {
+  const dirty =
+    '\x1B[36m- Preflight checks.\x1B[39m\r\x1B[32m✔ Preflight checks.\x1B[39m\n\n\nDone';
+  assert.equal(cleanCliOutput(dirty), '✔ Preflight checks.\n\nDone');
+});
+
+test('formatCliCommand quotes arguments with shell metacharacters or spaces', () => {
+  assert.equal(
+    formatCliCommand([
+      'my app',
+      '--yes',
+      '--shadcn-preset',
+      'https://ui.shadcn.com/init?a=1&b=2',
+    ]),
+    'npx create-morax@latest "my app" --yes --shadcn-preset "https://ui.shadcn.com/init?a=1&b=2"',
+  );
 });

@@ -7,8 +7,9 @@ export function renderHonoBunTemplate(hasDb: boolean): string {
         '  try {',
         '    const allUsers = await db.select().from(users);',
         '    return c.json({ users: allUsers });',
-        '  } catch (error: any) {',
-        '    return c.json({ error: error.message }, 500);',
+        '  } catch (error: unknown) {',
+        "    const message = error instanceof Error ? error.message : 'Internal server error';",
+        '    return c.json({ error: message }, 500);',
         '  }',
         '});',
       ]

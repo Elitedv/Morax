@@ -26,7 +26,15 @@ export async function setupBiome(projectPath: string, options: BiomeOptions) {
     },
     files: {
       ignoreUnknown: false,
-      includes: ['**'],
+      includes: [
+        '**',
+        '!**/.agents',
+        '!**/.agent',
+        '!**/agent',
+        '!**/.next',
+        '!**/dist',
+        '!**/node_modules',
+      ],
     },
     formatter: {
       enabled: options.formatter,

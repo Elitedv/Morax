@@ -39,6 +39,9 @@ export async function setupPrettier(projectPath: string) {
     'dist/',
     'build/',
     '.next/',
+    '.agents/',
+    '.agent/',
+    'agent/',
     'pnpm-lock.yaml',
     '',
   ].join('\n');

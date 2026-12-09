@@ -34,7 +34,10 @@ export async function setupNextjs(
     console.log(
       pc.cyan('\nScaffolding Next.js application (non-interactive)...'),
     );
-    await runCommand(`bunx create-next-app@latest ${targetName} --yes`, {
+    const nextFlags = isMonorepo
+      ? '--yes --use-pnpm --disable-git'
+      : '--yes --use-pnpm';
+    await runCommand(`bunx create-next-app@latest ${targetName} ${nextFlags}`, {
       cwd: appsDir,
       silent: true,
     });

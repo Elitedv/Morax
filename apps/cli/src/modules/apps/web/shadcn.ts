@@ -26,7 +26,8 @@ export async function initShadcnInteractive(
   if (options?.nonInteractive) {
     const args = ['shadcn@latest', 'init', '--template', template];
     if (options.presetCode) {
-      args.push('--preset', options.presetCode);
+      const escapedPreset = options.presetCode.replace(/"/g, '\\"');
+      args.push('--preset', `"${escapedPreset}"`);
     } else {
       args.push('--defaults');
     }

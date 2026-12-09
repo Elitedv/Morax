@@ -137,7 +137,8 @@ export const FLAG_SCHEMA: FlagDescriptor[] = [
     flag: '--shadcn-preset <code>',
     values: 'string',
     defaultYes: '""',
-    guardrail: 'Auto-enables --shadcn and --web=nextjs if omitted',
+    guardrail:
+      'Auto-enables --shadcn; defaults --web to nextjs if omitted (works with --web=react too)',
   },
   {
     flag: '--ui / --no-ui',
