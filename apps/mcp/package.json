@@ -1,6 +1,6 @@
 {
   "name": "morax-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "MCP server for Morax — non-interactive PNPM workspace scaffolding and flag guardrail resolution.",
   "private": false,
   "type": "module",
